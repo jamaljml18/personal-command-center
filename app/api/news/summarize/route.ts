@@ -72,31 +72,31 @@ export async function POST(request: NextRequest) {
     const ai = new GoogleGenAI({ apiKey });
     const promptContents = `Kategori: ${categoryLabel}\n\nDaftar Berita Terkini:\n${formattedList}\n\nRingkas tren utama dari berita-berita di atas ke dalam JSON { "summary": [...] }.`;
 
+    const modelCandidates = ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite"];
     let response;
     let lastError: unknown;
 
-    for (let attempt = 0; attempt < 2; attempt++) {
+    for (const model of modelCandidates) {
       try {
         response = await ai.models.generateContent({
-          model: "gemini-3.8-flash",
+          model,
           contents: promptContents,
           config: {
             systemInstruction: SYSTEM_PROMPT,
             responseMimeType: "application/json",
             temperature: 0.25,
             maxOutputTokens: 512,
-            thinkingConfig: {
-              thinkingBudget: 0,
-            },
           },
         });
         break;
       } catch (err) {
         lastError = err;
         const errText = err instanceof Error ? err.message : String(err);
-        const isTransient = errText.includes("503") || errText.includes("UNAVAILABLE");
-        if (attempt === 0 && isTransient) {
-          await new Promise((resolve) => setTimeout(resolve, 1500));
+        const isTransient =
+          errText.includes("503") ||
+          errText.includes("UNAVAILABLE") ||
+          errText.includes("404");
+        if (isTransient) {
           continue;
         }
         throw err;

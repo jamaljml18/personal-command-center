@@ -355,7 +355,7 @@ export default function NewsRadarModule() {
                   {selectedSource !== "Semua" ? ` · ${selectedSource}` : ""}
                 </h3>
                 <p className="text-[11px] font-medium text-slate-500">
-                  Dihasilkan oleh Gemini 3.8 Flash dari headline RSS yang sedang tampil
+                  Dihasilkan oleh Gemini 3.1 Flash-Lite dari headline RSS yang sedang tampil
                 </p>
               </div>
             </div>
