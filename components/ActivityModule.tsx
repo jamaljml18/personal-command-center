@@ -358,8 +358,8 @@ export default function ActivityModule() {
         })}
       </div>
 
-      {/* Interactive Checklist Cards */}
-      <div className="space-y-3">
+      {/* Interactive Checklist Cards (Compact scrollable panel on desktop, natural flow on mobile) */}
+      <div className="custom-scrollbar space-y-3 lg:max-h-[500px] lg:overflow-y-auto lg:pr-1.5">
         {loading ? (
           [1, 2, 3].map((i) => (
             <div key={i} className="neu-inset shimmer-skeleton h-20 rounded-2xl" />

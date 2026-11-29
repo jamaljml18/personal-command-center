@@ -84,6 +84,7 @@ export default function FinanceModule() {
   const [note, setNote] = useState<string>("");
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [listFilter, setListFilter] = useState<"all" | TransactionType>("all");
 
   const fetchTransactions = useCallback(async (targetMonth: string) => {
     setLoading(true);
@@ -181,6 +182,11 @@ export default function FinanceModule() {
     summary.totalIncome > 0
       ? Math.min(100, Math.round((summary.totalExpense / summary.totalIncome) * 100))
       : 0;
+
+  const visibleTransactions =
+    listFilter === "all"
+      ? transactions
+      : transactions.filter((tx) => tx.type === listFilter);
 
   return (
     <section className="space-y-6 sm:space-y-7">
@@ -431,18 +437,45 @@ export default function FinanceModule() {
           </form>
         </div>
 
-        {/* Transaction List */}
+        {/* Transaction List (Scrollable on desktop to align height with form, natural flow on mobile) */}
         <div className="liquid-glass rounded-3xl p-5 sm:p-6 lg:col-span-7">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h3 className="text-base font-bold text-slate-800">Riwayat Transaksi</h3>
               <p className="text-xs text-slate-500">
-                {transactions.length} transaksi pada bulan {month}
+                {visibleTransactions.length} dari {transactions.length} transaksi pada bulan {month}
               </p>
+            </div>
+
+            <div className="no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5 sm:overflow-visible sm:pb-0">
+              {(
+                [
+                  { id: "all", label: "Semua" },
+                  { id: "expense", label: "Keluar" },
+                  { id: "income", label: "Masuk" },
+                  { id: "saving", label: "Tabung" },
+                ] as const
+              ).map((tab) => {
+                const active = listFilter === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setListFilter(tab.id)}
+                    className={`shrink-0 cursor-pointer rounded-full px-3 py-1 text-[11px] font-bold transition-all ${
+                      active
+                        ? "neu-tab-active"
+                        : "neu-btn text-slate-600 hover:text-slate-800"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          <div className="mt-4 space-y-3">
+          <div className="custom-scrollbar mt-4 space-y-2.5 lg:max-h-[452px] lg:overflow-y-auto lg:pr-1.5">
             {loading ? (
               <div className="space-y-3">
                 {[1, 2, 3].map((i) => (
@@ -452,20 +485,24 @@ export default function FinanceModule() {
                   />
                 ))}
               </div>
-            ) : transactions.length === 0 ? (
+            ) : visibleTransactions.length === 0 ? (
               <div className="neu-inset flex flex-col items-center justify-center rounded-2xl px-4 py-14 text-center">
                 <div className="neu-card-sm flex h-12 w-12 items-center justify-center rounded-2xl text-slate-400">
                   <Wallet className="h-6 w-6" />
                 </div>
                 <p className="mt-3.5 text-sm font-bold text-slate-700">
-                  Belum ada transaksi bulan ini
+                  {transactions.length === 0
+                    ? "Belum ada transaksi bulan ini"
+                    : "Tidak ada transaksi pada filter ini"}
                 </p>
                 <p className="mt-1 max-w-xs text-xs text-slate-500">
-                  Mulai catat pemasukan, pengeluaran, atau tabungan di form sebelah kiri.
+                  {transactions.length === 0
+                    ? "Mulai catat pemasukan, pengeluaran, atau tabungan di form sebelah kiri."
+                    : "Pilih filter lain atau klik Semua untuk melihat seluruh transaksi."}
                 </p>
               </div>
             ) : (
-              transactions.map((tx, idx) => {
+              visibleTransactions.map((tx, idx) => {
                 const cfg = TYPE_CONFIG[tx.type];
                 const TypeIcon =
                   tx.type === "income"

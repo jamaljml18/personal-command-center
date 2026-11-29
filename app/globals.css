@@ -99,6 +99,25 @@
     display: none;
   }
 
+  /* Sleek minimal scrollbar for desktop scrollable card lists */
+  .custom-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
+  }
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.42);
+    border-radius: 9999px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: rgba(100, 116, 139, 0.62);
+  }
+
   /* --------------------------------------------------------------------------
      Ambient Canvas & Luminous Pastel Orbs for Liquid Glass Refraction
      -------------------------------------------------------------------------- */
