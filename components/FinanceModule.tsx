@@ -330,16 +330,19 @@ export default function FinanceModule() {
         </div>
       </div>
 
-      {/* Main Content Grid: Sticky Quick-Add Form + Clean Transaction List */}
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+      {/* Main Content Grid: Equal-Height Form & Transaction List on Desktop */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch">
         {/* Neumorphic Quick-Add Form */}
-        <div className="neu-card rounded-3xl p-5 sm:p-6 lg:sticky lg:top-24 lg:col-span-5">
-          <h3 className="text-base font-bold text-slate-800">Catat Transaksi Cepat</h3>
-          <p className="mt-0.5 text-xs text-slate-500">
-            Otomatis tercatat ke tanggal hari ini atau pilih tanggal lain.
-          </p>
+        <div className="neu-card flex flex-col rounded-3xl p-5 sm:p-6 lg:col-span-5 lg:h-[516px]">
+          <div>
+            <h3 className="text-base font-bold text-slate-800">Catat Transaksi Cepat</h3>
+            <p className="mt-0.5 text-xs text-slate-500">
+              Otomatis tercatat ke tanggal hari ini atau pilih tanggal lain.
+            </p>
+          </div>
 
-          <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+          <form onSubmit={handleSubmit} className="mt-5 flex flex-1 flex-col justify-between gap-4">
+            <div className="space-y-4">
             {/* Tactile Type Selector */}
             <div className="neu-inset grid grid-cols-3 gap-1.5 rounded-2xl p-1.5">
               {(["expense", "income", "saving"] as TransactionType[]).map((itemType) => {
@@ -425,6 +428,7 @@ export default function FinanceModule() {
                 className="neu-input w-full rounded-2xl px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400"
               />
             </div>
+            </div>
 
             <button
               type="submit"
@@ -437,9 +441,9 @@ export default function FinanceModule() {
           </form>
         </div>
 
-        {/* Transaction List (Scrollable on desktop to align height with form, natural flow on mobile) */}
-        <div className="liquid-glass rounded-3xl p-5 sm:p-6 lg:col-span-7">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        {/* Transaction List (Equal height with form on desktop, natural flow on mobile) */}
+        <div className="liquid-glass flex flex-col rounded-3xl p-5 sm:p-6 lg:col-span-7 lg:h-[516px]">
+          <div className="flex shrink-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h3 className="text-base font-bold text-slate-800">Riwayat Transaksi</h3>
               <p className="text-xs text-slate-500">
@@ -475,7 +479,7 @@ export default function FinanceModule() {
             </div>
           </div>
 
-          <div className="custom-scrollbar mt-4 space-y-2.5 lg:max-h-[452px] lg:overflow-y-auto lg:pr-1.5">
+          <div className="custom-scrollbar mt-4 min-h-0 flex-1 space-y-2.5 py-0.5 lg:overflow-y-auto lg:pr-1.5">
             {loading ? (
               <div className="space-y-3">
                 {[1, 2, 3].map((i) => (
