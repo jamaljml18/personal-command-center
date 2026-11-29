@@ -1,6 +1,8 @@
 "use client";
 
-import { Wallet, CheckSquare, Globe2, Command } from "lucide-react";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Wallet, CheckSquare, Globe2, Command, Lock } from "lucide-react";
 import type { CommandView } from "@/lib/types";
 
 interface NavbarProps {
@@ -20,10 +22,25 @@ const NAV_ITEMS: {
 ];
 
 export default function Navbar({ activeView, onChangeView }: NavbarProps) {
+  const router = useRouter();
+  const [locking, setLocking] = useState(false);
+
+  const handleLock = async () => {
+    if (locking) return;
+    setLocking(true);
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+      router.replace("/unlock");
+      router.refresh();
+    } finally {
+      setLocking(false);
+    }
+  };
+
   return (
     <header className="sticky top-2.5 z-40 w-full px-3 sm:top-3 sm:px-6">
       <div className="liquid-glass-nav mx-auto flex max-w-6xl flex-col gap-3 rounded-3xl px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-        {/* Brand */}
+        {/* Brand + Mobile Lock Button */}
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="neu-card-sm group relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-blue-600 transition-transform duration-300 hover:scale-105">
@@ -40,38 +57,62 @@ export default function Navbar({ activeView, onChangeView }: NavbarProps) {
               </div>
             </div>
           </div>
+
+          <button
+            type="button"
+            onClick={handleLock}
+            disabled={locking}
+            title="Kunci aplikasi"
+            aria-label="Kunci aplikasi"
+            className="neu-btn flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl text-slate-500 hover:text-blue-600 disabled:opacity-50 sm:hidden"
+          >
+            <Lock className="h-4 w-4" />
+          </button>
         </div>
 
-        {/* Single Clean 3-View Navigation */}
-        <nav
-          aria-label="Navigasi utama"
-          className="neu-inset grid grid-cols-3 gap-1.5 rounded-2xl p-1.5 sm:flex sm:shrink-0 sm:items-center"
-        >
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const isActive = activeView === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => onChangeView(item.id)}
-                className={`relative flex cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-all duration-200 sm:gap-2 sm:px-4 sm:text-sm ${
-                  isActive
-                    ? "neu-card-sm text-blue-700"
-                    : "text-slate-600 hover:text-slate-800"
-                }`}
-              >
-                <Icon
-                  className={`h-4 w-4 shrink-0 transition-transform duration-200 ${
-                    isActive ? "scale-105 text-blue-600" : "text-slate-500"
+        {/* Single Clean 3-View Navigation + Desktop Lock Button */}
+        <div className="flex items-center gap-2.5">
+          <nav
+            aria-label="Navigasi utama"
+            className="neu-inset grid flex-1 grid-cols-3 gap-1.5 rounded-2xl p-1.5 sm:flex sm:flex-none sm:shrink-0 sm:items-center"
+          >
+            {NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const isActive = activeView === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onChangeView(item.id)}
+                  className={`relative flex cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-all duration-200 sm:gap-2 sm:px-4 sm:text-sm ${
+                    isActive
+                      ? "neu-card-sm text-blue-700"
+                      : "text-slate-600 hover:text-slate-800"
                   }`}
-                />
-                <span className="hidden sm:inline">{item.label}</span>
-                <span className="truncate sm:hidden">{item.shortLabel}</span>
-              </button>
-            );
-          })}
-        </nav>
+                >
+                  <Icon
+                    className={`h-4 w-4 shrink-0 transition-transform duration-200 ${
+                      isActive ? "scale-105 text-blue-600" : "text-slate-500"
+                    }`}
+                  />
+                  <span className="hidden sm:inline">{item.label}</span>
+                  <span className="truncate sm:hidden">{item.shortLabel}</span>
+                </button>
+              );
+            })}
+          </nav>
+
+          <button
+            type="button"
+            onClick={handleLock}
+            disabled={locking}
+            title="Kunci aplikasi"
+            aria-label="Kunci aplikasi"
+            className="neu-btn hidden h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-2xl text-slate-500 hover:text-blue-600 disabled:opacity-50 sm:flex"
+          >
+            <Lock className="h-4 w-4" />
+          </button>
+        </div>
       </div>
     </header>
   );

@@ -65,7 +65,8 @@ flowchart LR
 ```
 
 ### Prinsip Keamanan
-- **Zero Client Secret Exposure:** `SUPABASE_SERVICE_ROLE_KEY` dan `GEMINI_API_KEY` tidak pernah menggunakan prefix `NEXT_PUBLIC_` dan tidak pernah masuk ke bundle browser.
+- **Zero Client Secret Exposure:** `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, dan `APP_ACCESS_PIN` tidak pernah menggunakan prefix `NEXT_PUBLIC_` dan tidak pernah masuk ke bundle browser.
+- **Kunci Akses PIN + Signed HttpOnly Cookie (24 Jam):** Saat `APP_ACCESS_PIN` diset di environment variable, `middleware.ts` otomatis mengunci seluruh halaman dan seluruh endpoint `/api/*`. Pengguna diarahkan ke Lock Screen Liquid Glass (`/unlock`) dan diberi cookie sesi `pcc_session` bertanda tangan HMAC-SHA256 (`HttpOnly`, `Secure`, `SameSite=Lax`) berlaku **1 hari (24 jam)**, serta tombol **Kunci (`Lock`)** di Navbar untuk logout kapan saja.
 - **Database Guardrail (RLS):** Row Level Security diaktifkan pada semua tabel tanpa policy anon/publik. Akses baca/tulis hanya valid melalui `getSupabaseAdmin()` di sisi server (`lib/supabase.ts` juga memiliki proteksi runtime jika terpanggil di client).
 
 ---
@@ -251,8 +252,9 @@ jamal_app/
 ### Deploy ke Vercel
 1. Push repositori ke GitHub / GitLab / Bitbucket.
 2. Import proyek di **Vercel Dashboard** (Framework Preset: **Next.js**).
-3. Tambahkan 3 Environment Variables di **Project Settings → Environment Variables**:
+3. Tambahkan 4 Environment Variables di **Project Settings → Environment Variables**:
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `SUPABASE_SERVICE_ROLE_KEY`
    - `GEMINI_API_KEY`
+   - `APP_ACCESS_PIN` *(PIN/passcode rahasia Anda untuk mengunci aplikasi & API; sesi aktif 24 jam)*
 4. Klik **Deploy**.
