@@ -4,7 +4,7 @@
 
 1. **Pelacak Keuangan Pribadi** — Pencatatan pemasukan, pengeluaran, tabungan, rasio tabungan, dan estimasi sisa budget mingguan **per bulan (`YYYY-MM`)**.
 2. **Daily Activity Tracker** — Manajemen rutinitas & target harian **per tanggal (`YYYY-MM-DD`)** dengan progress bar animatif, filter kategori, durasi, dan checklist *optimistic UI*.
-3. **Radar Tren Dunia** — Agregator berita RSS gratis (tanpa API berita berbayar) across 4 kategori (**Global & Wilayah**, **Riset & Tech**, **Big Tech & Industri**, **Saham**), filter geopolitik per kawasan, *round-robin source balancing*, dan ringkasan AI berbasis **Google Gemini 2.5 Flash**.
+3. **Radar Tren Dunia** — Agregator berita RSS gratis (tanpa API berita berbayar) across 4 kategori (**Global & Wilayah**, **Riset & Tech**, **Big Tech & Industri**, **Saham**), filter geopolitik per kawasan, *round-robin source balancing*, dan ringkasan AI berbasis **Google Gemini 3.8 Flash**.
 
 ---
 
@@ -31,7 +31,7 @@ Aplikasi ini menggunakan arsitektur **Modular Monolith** di atas **Next.js App R
 - **Serverless + Managed Services di Production:**
   - Di **Vercel**, setiap Route Handler di `app/api/*` dieksekusi sebagai Serverless Function independen.
   - **Supabase (PostgreSQL)** mengelola persistensi data keuangan dan aktivitas.
-  - **Google Gemini API (`gemini-2.5-flash`)** dipanggil ketat di sisi server hanya untuk meringkas headline berita.
+  - **Google Gemini API (`gemini-3.8-flash`)** dipanggil ketat di sisi server hanya untuk meringkas headline berita.
   - **RSS Feeds** diambil langsung oleh server menggunakan `rss-parser` dengan *in-flight timeout* dan caching Next.js (`revalidate = 1800`).
 
 ```mermaid
@@ -49,7 +49,7 @@ flowchart LR
   subgraph External["Layanan Eksternal (Server-Only Access)"]
     SB[("Supabase PostgreSQL<br/>transactions & daily_activities<br/>(RLS Enabled)")]
     RSS["Multi-Source RSS Feeds<br/>(Global, Kampus, Big Tech, Pasar)<br/>Promise.allSettled + Round-Robin"]
-    Gemini["Google Gemini API<br/>(gemini-2.5-flash)<br/>JSON Bullet Summary"]
+    Gemini["Google Gemini API<br/>(gemini-3.8-flash)<br/>JSON Bullet Summary"]
   end
 
   User <--> UI
@@ -113,7 +113,7 @@ Seluruh token visual didefinisikan di `app/globals.css` menggunakan **Tailwind C
   - Saat mode **Semua Sumber**, server melakukan *round-robin interleaving* (hingga **12 top berita** untuk kategori ≥ 8 sumber, atau **10 top berita** untuk kategori lain) agar semua kampus, brand Big Tech, dan media tampil merata.
   - Saat user mengklik salah satu chip di **Filter Sumber Aktif** (misalnya `MIT News`, `NVIDIA`, `OpenAI`, `Al Jazeera`), server memuat langsung hingga **10 berita terbaru khusus dari sumber tersebut** tanpa menghilangkan daftar chip sumber lain di Glassmorphic Filter Dock.
 - **Caching & Pembaruan Otomatis:** Respon `/api/news` di-cache oleh Next.js/Vercel selama **1800 detik (30 menit)** (`revalidate = 1800`, `s-maxage=1800`), sehingga berita otomatis segar mengikuti pembaruan sumber aslinya setiap 30 menit.
-- **AI Summarizer (Gemini 2.5 Flash):** Tombol **"Ringkas Hari Ini"** mengirim headline yang sedang tampil (hingga 12 berita) ke `POST /api/news/summarize`. Server memanggil `@google/genai` (`gemini-2.5-flash`) dengan `responseMimeType: "application/json"` untuk menghasilkan **3–5 poin ringkasan Bahasa Indonesia yang padat dan objektif**. Hasilnya di-cache di memori UI per kunci `category:region:source` (mis. `umum:timur_tengah:Al Jazeera` atau `manufaktur:NVIDIA`) agar ringkasan AI selalu spesifik sesuai filter aktif.
+- **AI Summarizer (Gemini 3.8 Flash):** Tombol **"Ringkas Hari Ini"** mengirim headline yang sedang tampil (hingga 12 berita) ke `POST /api/news/summarize`. Server memanggil `@google/genai` (`gemini-3.8-flash`) dengan `responseMimeType: "application/json"` untuk menghasilkan **3–5 poin ringkasan Bahasa Indonesia yang padat dan objektif**. Hasilnya di-cache di memori UI per kunci `category:region:source` (mis. `umum:timur_tengah:Al Jazeera` atau `manufaktur:NVIDIA`) agar ringkasan AI selalu spesifik sesuai filter aktif.
 
 ---
 
@@ -184,7 +184,7 @@ jamal_app/
 │       │   └── [id]/route.ts           # PATCH (status/durasi/catatan) & DELETE aktivitas
 │       └── news/
 │           ├── route.ts                # GET agregator RSS (filter region, round-robin, cache 1800s)
-│           └── summarize/route.ts      # POST ringkasan berita via Gemini 2.5 Flash
+│           └── summarize/route.ts      # POST ringkasan berita via Gemini 3.8 Flash
 └── components/
     ├── CommandCenter.tsx               # Shell utama, ambient radial orbs, & view switcher
     ├── Navbar.tsx                      # Sticky frosted glass navbar (3 view)

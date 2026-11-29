@@ -72,7 +72,7 @@ export async function POST(request: NextRequest) {
     const ai = new GoogleGenAI({ apiKey });
 
     const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
+      model: "gemini-3.8-flash",
       contents: `Kategori: ${categoryLabel}\n\nDaftar Berita Terkini:\n${formattedList}\n\nRingkas tren utama dari berita-berita di atas ke dalam JSON { "summary": [...] }.`,
       config: {
         systemInstruction: SYSTEM_PROMPT,
