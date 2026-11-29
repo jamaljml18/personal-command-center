@@ -39,7 +39,9 @@ flowchart LR
   User["Browser / Client UI<br/>(React Client Components)"]
 
   subgraph NextApp["Next.js App Router — Modular Monolith (Vercel)"]
-    UI["CommandCenter.tsx<br/>Finance · Activity · NewsRadar"]
+    MW["middleware.ts<br/>(PIN Gate + 24h Signed Cookie)"]
+    UI["CommandCenter.tsx & /unlock<br/>Finance · Activity · NewsRadar"]
+    API_Auth["/api/auth/login & /logout"]
     API_Fin["/api/transactions<br/>/api/transactions/[id]"]
     API_Act["/api/activities<br/>/api/activities/[id]"]
     API_News["/api/news<br/>(?category, ?region, ?source)<br/>revalidate: 1800s"]
@@ -52,7 +54,9 @@ flowchart LR
     Gemini["Google Gemini API<br/>(gemini-3.1-flash-lite)<br/>JSON Bullet Summary"]
   end
 
-  User <--> UI
+  User <--> MW
+  MW <--> UI
+  UI <-->|"POST PIN / Logout"| API_Auth
   UI <-->|"fetch JSON"| API_Fin
   UI <-->|"fetch JSON"| API_Act
   UI <-->|"fetch JSON"| API_News
@@ -162,6 +166,7 @@ Didefinisikan di `supabase/schema.sql`:
 ```text
 jamal_app/
 ├── .env.example                        # Template environment variables
+├── middleware.ts                       # Proteksi semua halaman & API dengan cookie sesi 24 jam
 ├── next.config.ts                      # Konfigurasi Next.js
 ├── tailwind.config.ts                  # Konfigurasi Tailwind CSS v3 & font Plus Jakarta Sans
 ├── postcss.config.mjs                  # Plugin PostCSS (tailwindcss + autoprefixer)
@@ -169,6 +174,7 @@ jamal_app/
 ├── supabase/
 │   └── schema.sql                      # Migrasi SQL tabel transactions & daily_activities + RLS
 ├── lib/
+│   ├── auth.ts                         # Web Crypto HMAC-SHA256 signer & verifier (24 jam)
 │   ├── supabase.ts                     # Server-only Supabase admin client (singleton)
 │   ├── rss-sources.ts                  # Seluruh sumber RSS, filter wilayah, dan metadata tab
 │   ├── types.ts                        # Definisi tipe TypeScript bersama (Frontend & API)
@@ -176,9 +182,14 @@ jamal_app/
 ├── app/
 │   ├── icon.svg                        # Favicon SVG menggunakan logo Command dari navbar
 │   ├── layout.tsx                      # Root layout & Google Font Plus Jakarta Sans
-│   ├── globals.css                     # Utility Neumorphism, Glassmorphism, & keyframes animasi
+│   ├── globals.css                     # Utility Liquid Glass, Neumorphism, & keyframes animasi
 │   ├── page.tsx                        # Entry point halaman utama
+│   ├── unlock/
+│   │   └── page.tsx                    # Halaman Lock Screen Liquid Glass (verifikasi PIN)
 │   └── api/
+│       ├── auth/
+│       │   ├── login/route.ts          # POST verifikasi APP_ACCESS_PIN & set cookie HttpOnly 24 jam
+│       │   └── logout/route.ts         # POST hapus cookie sesi (kunci ulang aplikasi)
 │       ├── transactions/
 │       │   ├── route.ts                # GET (per bulan + summary) & POST transaksi
 │       │   └── [id]/route.ts           # DELETE transaksi by UUID
@@ -202,6 +213,8 @@ jamal_app/
 
 | Method | Endpoint | Query / Body | Output Utama |
 | :--- | :--- | :--- | :--- |
+| `POST` | `/api/auth/login` | `{ pin }` | `{ authenticated: true }` + cookie `pcc_session` (24 jam) |
+| `POST` | `/api/auth/logout` | — | `{ loggedOut: true }` (hapus cookie sesi) |
 | `GET` | `/api/transactions` | `?month=YYYY-MM` | `{ month, transactions, summary }` |
 | `POST` | `/api/transactions` | `{ type, category, amount, note?, transaction_date? }` | `201 { transaction }` |
 | `DELETE` | `/api/transactions/[id]` | Path param UUID | `{ deleted: true, id }` |
@@ -237,6 +250,7 @@ jamal_app/
    NEXT_PUBLIC_SUPABASE_URL=https://your-project-id.supabase.co
    SUPABASE_SERVICE_ROLE_KEY=your-supabase-service-role-key
    GEMINI_API_KEY=your-gemini-api-key
+   APP_ACCESS_PIN=your-secret-pin-or-password
    ```
 4. **Jalankan development server:**
    ```bash
