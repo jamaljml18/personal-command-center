@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
         return {
           title: typeof record?.title === "string" ? record.title.trim() : "",
           source: typeof record?.source === "string" ? record.source.trim() : undefined,
-          snippet: typeof record?.snippet === "string" ? record.snippet.trim().slice(0, 180) : undefined,
+          snippet: typeof record?.snippet === "string" ? record.snippet.trim().slice(0, 100) : undefined,
         };
       })
       .filter((item) => item.title.length > 0);
@@ -83,7 +83,11 @@ export async function POST(request: NextRequest) {
           config: {
             systemInstruction: SYSTEM_PROMPT,
             responseMimeType: "application/json",
-            temperature: 0.3,
+            temperature: 0.25,
+            maxOutputTokens: 512,
+            thinkingConfig: {
+              thinkingBudget: 0,
+            },
           },
         });
         break;
