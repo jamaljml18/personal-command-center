@@ -1,0 +1,506 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --surface-base: #eaf0f7;
+    --neu-shadow-dark: rgba(154, 170, 194, 0.44);
+    --neu-shadow-light: rgba(255, 255, 255, 0.95);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: linear-gradient(145deg, #eef3fa 0%, #e6edf7 48%, #dde6f2 100%);
+    color: #1e293b;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+}
+
+/* ============================================================================
+   Keyframes for Fluid, Clean, High-Craft Motion
+   ============================================================================ */
+@keyframes orbFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(28px, -24px, 0) scale(1.08);
+  }
+}
+
+@keyframes orbFloatReverse {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-28px, 24px, 0) scale(1.06);
+  }
+}
+
+@keyframes viewEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.994);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes cardIn {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shimmerSlide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(200%);
+  }
+}
+
+@keyframes checkPop {
+  0% {
+    transform: scale(0.8);
+  }
+  55% {
+    transform: scale(1.14);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@layer utilities {
+  /* Hide scrollbar neatly on mobile horizontal filter strips */
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* --------------------------------------------------------------------------
+     Ambient Canvas & Luminous Pastel Orbs for Liquid Glass Refraction
+     -------------------------------------------------------------------------- */
+  .command-canvas {
+    position: relative;
+    background:
+      radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px),
+      linear-gradient(145deg, #f2f6fc 0%, #e7eef8 50%, #dde6f3 100%);
+    background-size: 28px 28px, 100% 100%;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .ambient-orb-blue {
+    background: radial-gradient(
+      circle,
+      rgba(59, 130, 246, 0.34) 0%,
+      rgba(147, 197, 253, 0.18) 45%,
+      rgba(96, 165, 250, 0) 72%
+    );
+    animation: orbFloat 20s ease-in-out infinite;
+  }
+
+  .ambient-orb-indigo {
+    background: radial-gradient(
+      circle,
+      rgba(129, 140, 248, 0.3) 0%,
+      rgba(196, 181, 253, 0.15) 45%,
+      rgba(129, 140, 248, 0) 72%
+    );
+    animation: orbFloatReverse 24s ease-in-out infinite;
+  }
+
+  .ambient-orb-teal {
+    background: radial-gradient(
+      circle,
+      rgba(45, 212, 191, 0.28) 0%,
+      rgba(153, 246, 228, 0.14) 45%,
+      rgba(45, 212, 191, 0) 72%
+    );
+    animation: orbFloat 26s ease-in-out infinite;
+  }
+
+  /* --------------------------------------------------------------------------
+     Liquid Glass System (Optical Refraction + Specular Rim + Sheen)
+     -------------------------------------------------------------------------- */
+  .liquid-glass {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.62) 0%,
+      rgba(255, 255, 255, 0.34) 50%,
+      rgba(241, 245, 255, 0.48) 100%
+    );
+    backdrop-filter: blur(26px) saturate(195%) brightness(1.03);
+    -webkit-backdrop-filter: blur(26px) saturate(195%) brightness(1.03);
+    border: 1px solid rgba(255, 255, 255, 0.78);
+    box-shadow:
+      0 14px 36px rgba(15, 23, 42, 0.07),
+      0 2px 8px rgba(37, 99, 235, 0.04),
+      inset 0 1.5px 1.5px rgba(255, 255, 255, 0.96),
+      inset 0 -1px 2px rgba(148, 163, 184, 0.18),
+      inset 1px 0 1px rgba(255, 255, 255, 0.72);
+    transition:
+      transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 260ms ease,
+      background 260ms ease;
+  }
+
+  .liquid-glass::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      120deg,
+      rgba(255, 255, 255, 0.56) 0%,
+      rgba(255, 255, 255, 0.12) 34%,
+      transparent 60%,
+      rgba(255, 255, 255, 0.24) 100%
+    );
+    opacity: 0.75;
+    transition: opacity 260ms ease;
+  }
+
+  .liquid-glass > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .liquid-glass-interactive:hover {
+    transform: translateY(-3px);
+    border-color: rgba(255, 255, 255, 0.96);
+    box-shadow:
+      0 20px 44px rgba(37, 99, 235, 0.11),
+      0 6px 14px rgba(15, 23, 42, 0.05),
+      inset 0 2px 2px rgba(255, 255, 255, 1),
+      inset 0 -1px 3px rgba(96, 165, 250, 0.22);
+  }
+
+  .liquid-glass-interactive:hover::before {
+    opacity: 1;
+  }
+
+  .liquid-glass-nav {
+    position: relative;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.72) 0%,
+      rgba(248, 250, 255, 0.48) 100%
+    );
+    backdrop-filter: blur(28px) saturate(200%) brightness(1.03);
+    -webkit-backdrop-filter: blur(28px) saturate(200%) brightness(1.03);
+    border: 1px solid rgba(255, 255, 255, 0.86);
+    box-shadow:
+      0 14px 36px rgba(15, 23, 42, 0.07),
+      0 2px 8px rgba(37, 99, 235, 0.04),
+      inset 0 1.5px 1.5px rgba(255, 255, 255, 0.98),
+      inset 0 -1px 2px rgba(148, 163, 184, 0.16);
+  }
+
+  .liquid-glass-ai {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.74) 0%,
+      rgba(232, 242, 255, 0.56) 52%,
+      rgba(236, 238, 255, 0.62) 100%
+    );
+    backdrop-filter: blur(28px) saturate(210%) brightness(1.03);
+    -webkit-backdrop-filter: blur(28px) saturate(210%) brightness(1.03);
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    box-shadow:
+      0 18px 42px rgba(37, 99, 235, 0.12),
+      0 4px 12px rgba(15, 23, 42, 0.04),
+      inset 0 1.5px 2px rgba(255, 255, 255, 1),
+      inset 0 -1px 2px rgba(99, 102, 241, 0.18);
+  }
+
+  .liquid-glass-ai::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      125deg,
+      rgba(255, 255, 255, 0.62) 0%,
+      rgba(191, 219, 254, 0.14) 40%,
+      transparent 68%,
+      rgba(255, 255, 255, 0.28) 100%
+    );
+  }
+
+  .liquid-glass-ai > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Backward-compatible aliases mapped to Liquid Glass */
+  .glass-panel {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.64) 0%,
+      rgba(255, 255, 255, 0.36) 52%,
+      rgba(241, 245, 255, 0.5) 100%
+    );
+    backdrop-filter: blur(26px) saturate(195%) brightness(1.03);
+    -webkit-backdrop-filter: blur(26px) saturate(195%) brightness(1.03);
+    border: 1px solid rgba(255, 255, 255, 0.82);
+    box-shadow:
+      0 14px 36px rgba(15, 23, 42, 0.07),
+      0 2px 8px rgba(37, 99, 235, 0.04),
+      inset 0 1.5px 1.5px rgba(255, 255, 255, 0.96),
+      inset 0 -1px 2px rgba(148, 163, 184, 0.18);
+    transition:
+      transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 260ms ease;
+  }
+
+  .glass-panel-hover:hover {
+    transform: translateY(-3px);
+    border-color: rgba(255, 255, 255, 0.98);
+    box-shadow:
+      0 20px 44px rgba(37, 99, 235, 0.11),
+      0 6px 14px rgba(15, 23, 42, 0.05),
+      inset 0 2px 2px rgba(255, 255, 255, 1),
+      inset 0 -1px 3px rgba(96, 165, 250, 0.22);
+  }
+
+  /* --------------------------------------------------------------------------
+     Refined Soft Light Neumorphism (Crisp, Tactile, High-Contrast)
+     -------------------------------------------------------------------------- */
+  .neu-card {
+    background: linear-gradient(145deg, rgba(244, 247, 252, 0.92) 0%, rgba(233, 239, 247, 0.88) 100%);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow:
+      10px 10px 22px rgba(154, 170, 194, 0.42),
+      -10px -10px 22px rgba(255, 255, 255, 0.95),
+      inset 1px 1px 1px rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.76);
+    transition:
+      transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 240ms ease;
+  }
+
+  .neu-card-interactive:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      14px 14px 28px rgba(154, 170, 194, 0.46),
+      -12px -12px 26px rgba(255, 255, 255, 0.98),
+      inset 1px 1px 1px rgba(255, 255, 255, 0.96);
+    border-color: rgba(255, 255, 255, 0.94);
+  }
+
+  .neu-card-sm {
+    background: linear-gradient(145deg, rgba(244, 247, 252, 0.92) 0%, rgba(234, 240, 248, 0.86) 100%);
+    box-shadow:
+      6px 6px 14px rgba(154, 170, 194, 0.38),
+      -6px -6px 14px rgba(255, 255, 255, 0.94),
+      inset 1px 1px 0 rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    transition:
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 220ms ease;
+  }
+
+  .neu-card-sm:hover {
+    box-shadow:
+      8px 8px 18px rgba(154, 170, 194, 0.44),
+      -7px -7px 16px rgba(255, 255, 255, 0.98),
+      inset 1px 1px 0 rgba(255, 255, 255, 0.94);
+  }
+
+  .neu-btn {
+    background: linear-gradient(145deg, rgba(246, 249, 253, 0.94) 0%, rgba(234, 240, 248, 0.88) 100%);
+    box-shadow:
+      5px 5px 11px rgba(154, 170, 194, 0.4),
+      -5px -5px 11px rgba(255, 255, 255, 0.94),
+      inset 1px 1px 0 rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    transition:
+      box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 180ms ease;
+  }
+
+  .neu-btn:hover:not(:disabled) {
+    transform: translateY(-1.5px);
+    box-shadow:
+      7px 7px 15px rgba(154, 170, 194, 0.44),
+      -6px -6px 14px rgba(255, 255, 255, 0.98),
+      inset 1px 1px 0 rgba(255, 255, 255, 0.96);
+  }
+
+  .neu-btn:active:not(:disabled) {
+    transform: translateY(0) scale(0.98);
+    box-shadow:
+      inset 4px 4px 8px rgba(154, 170, 194, 0.46),
+      inset -4px -4px 8px rgba(255, 255, 255, 0.92);
+  }
+
+  .neu-btn-primary {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #2563eb 0%, #3b82f6 52%, #4f46e5 100%);
+    color: #ffffff;
+    box-shadow:
+      6px 8px 18px rgba(37, 99, 235, 0.28),
+      -4px -4px 12px rgba(255, 255, 255, 0.9),
+      inset 0 1px 1.5px rgba(255, 255, 255, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    transition:
+      box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      filter 200ms ease;
+  }
+
+  .neu-btn-primary:hover:not(:disabled) {
+    filter: brightness(1.05);
+    transform: translateY(-1.5px);
+    box-shadow:
+      8px 12px 24px rgba(37, 99, 235, 0.34),
+      -4px -4px 12px rgba(255, 255, 255, 0.96),
+      inset 0 1.5px 2px rgba(255, 255, 255, 0.6);
+  }
+
+  .neu-btn-primary:active:not(:disabled) {
+    transform: translateY(0) scale(0.985);
+    filter: brightness(0.97);
+  }
+
+  /* Inset Wells, Inputs & Active Tabs */
+  .neu-inset {
+    background: linear-gradient(145deg, rgba(227, 234, 243, 0.88) 0%, rgba(238, 243, 250, 0.84) 100%);
+    box-shadow:
+      inset 4px 4px 9px rgba(154, 170, 194, 0.44),
+      inset -4px -4px 9px rgba(255, 255, 255, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+  }
+
+  .neu-input {
+    background: rgba(233, 239, 247, 0.9);
+    box-shadow:
+      inset 4px 4px 8px rgba(154, 170, 194, 0.44),
+      inset -4px -4px 8px rgba(255, 255, 255, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.62);
+    transition:
+      box-shadow 200ms ease,
+      border-color 200ms ease,
+      background-color 200ms ease;
+  }
+
+  .neu-input:focus {
+    outline: none;
+    background: rgba(242, 246, 252, 0.96);
+    border-color: rgba(59, 130, 246, 0.55);
+    box-shadow:
+      inset 3px 3px 6px rgba(154, 170, 194, 0.38),
+      inset -3px -3px 6px rgba(255, 255, 255, 0.98),
+      0 0 0 3.5px rgba(59, 130, 246, 0.14);
+  }
+
+  .neu-tab-active {
+    background: linear-gradient(145deg, rgba(225, 233, 244, 0.92) 0%, rgba(238, 244, 252, 0.88) 100%);
+    box-shadow:
+      inset 4px 4px 8px rgba(154, 170, 194, 0.48),
+      inset -4px -4px 8px rgba(255, 255, 255, 0.95);
+    color: #1d4ed8;
+    border: 1px solid rgba(255, 255, 255, 0.68);
+  }
+
+  /* --------------------------------------------------------------------------
+     Animation Utilities
+     -------------------------------------------------------------------------- */
+  .animate-view-enter {
+    animation: viewEnter 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-card-in {
+    animation: cardIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-check-pop {
+    animation: checkPop 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .shimmer-skeleton {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .shimmer-skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.64) 50%,
+      transparent 100%
+    );
+    animation: shimmerSlide 1.6s ease-in-out infinite;
+  }
+
+  .progress-sheen {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .progress-sheen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 45%;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.46) 50%,
+      transparent 100%
+    );
+    animation: shimmerSlide 2.6s ease-in-out infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-orb-blue,
+  .ambient-orb-indigo,
+  .ambient-orb-teal,
+  .animate-view-enter,
+  .animate-card-in,
+  .animate-check-pop,
+  .shimmer-skeleton::after,
+  .progress-sheen::after {
+    animation: none !important;
+  }
+}

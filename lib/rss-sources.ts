@@ -1,0 +1,241 @@
+import type { NewsCategory, NewsRegion } from "./types";
+
+export interface RssFeedSource {
+  name: string;
+  url: string;
+}
+
+export const UMUM_REGION_SOURCES: Record<NewsRegion, RssFeedSource[]> = {
+  semua: [
+    {
+      name: "BBC World",
+      url: "http://feeds.bbci.co.uk/news/world/rss.xml",
+    },
+    {
+      name: "Antara News",
+      url: "https://www.antaranews.com/rss/terkini.xml",
+    },
+    {
+      name: "Kompas",
+      url: "https://rss.kompas.com/api/feed/social?apikey=bc58c81819dff4b8d5c53540a2fc7ffd83e6314a",
+    },
+  ],
+  timur_tengah: [
+    {
+      name: "BBC Middle East",
+      url: "http://feeds.bbci.co.uk/news/world/middle_east/rss.xml",
+    },
+    {
+      name: "Al Jazeera",
+      url: "https://www.aljazeera.com/xml/rss/all.xml",
+    },
+    {
+      name: "Google News Timur Tengah",
+      url: "https://news.google.com/rss/search?q=(%22Middle+East%22+OR+%22Timur+Tengah%22+OR+Saudi+OR+Iran+OR+Israel+OR+Gaza+OR+UAE)+when:7d&hl=en-US&gl=US&ceid=US:en",
+    },
+  ],
+  china: [
+    {
+      name: "SCMP China",
+      url: "https://www.scmp.com/rss/91/feed",
+    },
+    {
+      name: "BBC Asia",
+      url: "http://feeds.bbci.co.uk/news/world/asia/rss.xml",
+    },
+    {
+      name: "Google News China",
+      url: "https://news.google.com/rss/search?q=(China+OR+Beijing+OR+Shanghai+OR+%22Chinese+economy%22)+when:7d&hl=en-US&gl=US&ceid=US:en",
+    },
+  ],
+  amerika: [
+    {
+      name: "BBC US & Canada",
+      url: "http://feeds.bbci.co.uk/news/world/us_and_canada/rss.xml",
+    },
+    {
+      name: "NPR News",
+      url: "https://feeds.npr.org/1001/rss.xml",
+    },
+    {
+      name: "Google News Amerika",
+      url: "https://news.google.com/rss/search?q=(%22United+States%22+OR+Washington+OR+%22White+House%22+OR+%22US+economy%22)+when:7d&hl=en-US&gl=US&ceid=US:en",
+    },
+  ],
+  eropa: [
+    {
+      name: "BBC Europe",
+      url: "http://feeds.bbci.co.uk/news/world/europe/rss.xml",
+    },
+    {
+      name: "Euronews",
+      url: "https://www.euronews.com/rss?format=mrss&level=theme&name=news",
+    },
+    {
+      name: "Google News Eropa",
+      url: "https://news.google.com/rss/search?q=(%22European+Union%22+OR+Europe+OR+Germany+OR+France+OR+UK)+when:7d&hl=en-GB&gl=GB&ceid=GB:en",
+    },
+  ],
+};
+
+export const UMUM_REGION_META: Record<NewsRegion, { label: string }> = {
+  semua: { label: "Semua Wilayah" },
+  timur_tengah: { label: "Timur Tengah" },
+  china: { label: "China" },
+  amerika: { label: "Amerika" },
+  eropa: { label: "Eropa" },
+};
+
+export const RSS_SOURCES: Record<NewsCategory, RssFeedSource[]> = {
+  umum: UMUM_REGION_SOURCES.semua,
+  teknologi: [
+    {
+      name: "MIT News",
+      url: "https://news.mit.edu/topic/mitartificial-intelligence2-rss.xml",
+    },
+    {
+      name: "MIT Tech Review",
+      url: "https://www.technologyreview.com/feed/",
+    },
+    {
+      name: "Stanford News",
+      url: "https://news.google.com/rss/search?q=(site:news.stanford.edu+OR+site:hai.stanford.edu)+when:30d&hl=en-US&gl=US&ceid=US:en",
+    },
+    {
+      name: "Oxford News",
+      url: "https://news.google.com/rss/search?q=site:ox.ac.uk/news+when:30d&hl=en-GB&gl=GB&ceid=GB:en",
+    },
+    {
+      name: "NUS News",
+      url: "https://news.google.com/rss/search?q=site:news.nus.edu.sg+when:30d&hl=en-SG&gl=SG&ceid=SG:en",
+    },
+    {
+      name: "UI",
+      url: "https://news.google.com/rss/search?q=(site:ui.ac.id+OR+%22Universitas+Indonesia%22)+riset+OR+teknologi+OR+inovasi+when:30d&hl=id&gl=ID&ceid=ID:id",
+    },
+    {
+      name: "ITB",
+      url: "https://news.google.com/rss/search?q=(site:itb.ac.id/berita+OR+%22ITB%22)+riset+OR+teknologi+OR+inovasi+when:30d&hl=id&gl=ID&ceid=ID:id",
+    },
+    {
+      name: "UGM",
+      url: "https://news.google.com/rss/search?q=(site:ugm.ac.id/id/berita+OR+%22UGM%22)+riset+OR+teknologi+OR+inovasi+when:30d&hl=id&gl=ID&ceid=ID:id",
+    },
+    {
+      name: "Hacker News",
+      url: "https://hnrss.org/frontpage",
+    },
+    {
+      name: "TechCrunch",
+      url: "https://techcrunch.com/feed/",
+    },
+    {
+      name: "The Verge",
+      url: "https://www.theverge.com/rss/index.xml",
+    },
+    {
+      name: "Ars Technica",
+      url: "https://feeds.arstechnica.com/arstechnica/technology-lab",
+    },
+  ],
+  manufaktur: [
+    {
+      name: "NVIDIA",
+      url: "https://news.google.com/rss/search?q=NVIDIA+(GPU+OR+AI+OR+chip+OR+Blackwell+OR+Rubin)+when:14d&hl=en-US&gl=US&ceid=US:en",
+    },
+    {
+      name: "Apple",
+      url: "https://news.google.com/rss/search?q=Apple+(iPhone+OR+Mac+OR+silicon+OR+AI+OR+supply+chain)+when:14d&hl=en-US&gl=US&ceid=US:en",
+    },
+    {
+      name: "Google",
+      url: "https://news.google.com/rss/search?q=Google+(Gemini+OR+DeepMind+OR+Android+OR+Pixel+OR+cloud)+when:14d&hl=en-US&gl=US&ceid=US:en",
+    },
+    {
+      name: "OpenAI",
+      url: "https://news.google.com/rss/search?q=OpenAI+(ChatGPT+OR+GPT+OR+AI+model)+when:14d&hl=en-US&gl=US&ceid=US:en",
+    },
+    {
+      name: "Anthropic",
+      url: "https://news.google.com/rss/search?q=Anthropic+(Claude+OR+AI)+when:14d&hl=en-US&gl=US&ceid=US:en",
+    },
+    {
+      name: "Xiaomi",
+      url: "https://news.google.com/rss/search?q=Xiaomi+(smartphone+OR+EV+OR+HyperOS+OR+manufacturing)+when:14d&hl=en-US&gl=US&ceid=US:en",
+    },
+    {
+      name: "OPPO",
+      url: "https://news.google.com/rss/search?q=OPPO+(smartphone+OR+Find+OR+AI+OR+technology)+when:14d&hl=en-US&gl=US&ceid=US:en",
+    },
+    {
+      name: "Manufacturing Dive",
+      url: "https://www.manufacturingdive.com/feeds/news/",
+    },
+    {
+      name: "Supply Chain Dive",
+      url: "https://www.supplychaindive.com/feeds/news/",
+    },
+    {
+      name: "The Robot Report",
+      url: "https://www.therobotreport.com/feed/",
+    },
+    {
+      name: "IIoT World",
+      url: "https://www.iiot-world.com/feed/",
+    },
+  ],
+  saham: [
+    {
+      name: "Yahoo Finance",
+      url: "https://finance.yahoo.com/news/rssindex",
+    },
+    {
+      name: "CNBC Markets",
+      url: "https://www.cnbc.com/id/100003114/device/rss/rss.html",
+    },
+  ],
+};
+
+export const NEWS_CATEGORY_META: Record<
+  NewsCategory,
+  { label: string; description: string }
+> = {
+  umum: {
+    label: "Global & Wilayah",
+    description:
+      "Berita dunia & geopolitik dengan filter wilayah Timur Tengah, China, Amerika, dan Eropa",
+  },
+  teknologi: {
+    label: "Riset & Tech",
+    description:
+      "Riset kampus dunia & Indonesia (MIT, Stanford, Oxford, NUS, UI, ITB, UGM) serta media tech global",
+  },
+  manufaktur: {
+    label: "Big Tech & Industri",
+    description:
+      "NVIDIA, Apple, Google, OpenAI, Anthropic, Xiaomi, OPPO, serta otomasi manufaktur, robotika & rantai pasok",
+  },
+  saham: {
+    label: "Saham",
+    description: "Pergerakan pasar modal, ekonomi makro, dan keuangan global",
+  },
+};
+
+export function isValidNewsCategory(value: string | null): value is NewsCategory {
+  return (
+    value === "umum" ||
+    value === "teknologi" ||
+    value === "manufaktur" ||
+    value === "saham"
+  );
+}
+
+export function isValidNewsRegion(value: string | null): value is NewsRegion {
+  return (
+    value === "semua" ||
+    value === "timur_tengah" ||
+    value === "china" ||
+    value === "amerika" ||
+    value === "eropa"
+  );
+}
