@@ -2,7 +2,7 @@
 
 **Personal Command Center** adalah aplikasi web produktivitas pribadi berbasis **Next.js (App Router) + TypeScript** yang dirancang untuk di-deploy langsung ke **Vercel**. Aplikasi ini menyatukan tiga modul inti dalam satu antarmuka responsif berdesain **Hybrid Liquid Glass + Soft Light Neumorphism** lengkap dengan susunan kartu simetris dan *micro-animations* halus:
 
-1. **Pelacak Keuangan Pribadi** — Pencatatan pemasukan, pengeluaran, tabungan, rasio tabungan, dan estimasi sisa budget mingguan **per bulan (`YYYY-MM`)**.
+1. **Pelacak Keuangan Pribadi** — Pencatatan pemasukan, pengeluaran, tabungan, **Saldo Keseluruhan (lintas bulan)**, saldo & rasio tabungan **per bulan (`YYYY-MM`)**, filter cepat riwayat, dan estimasi sisa budget mingguan.
 2. **Daily Activity Tracker** — Manajemen rutinitas & target harian **per tanggal (`YYYY-MM-DD`)** dengan progress bar animatif, filter kategori, durasi, dan checklist *optimistic UI*.
 3. **Radar Tren Dunia** — Agregator berita RSS gratis (tanpa API berita berbayar) across 4 kategori (**Global & Wilayah**, **Riset & Tech**, **Big Tech & Industri**, **Saham**), filter geopolitik per kawasan, *round-robin source balancing*, dan ringkasan AI berbasis **Google Gemini 3.1 Flash-Lite**.
 
@@ -83,7 +83,8 @@ Seluruh token visual didefinisikan di `app/globals.css` menggunakan **Tailwind C
   - `.neu-inset`, `.neu-input`, `.neu-tab-active`: efek cekung (*inset*) untuk input, track progress bar, dan status tab/chip aktif.
 - **Tata Letak Kartu Rapi & Responsif (*Mobile-First*):**
   - **Radar Tren:** Grid simetris `auto-rows-fr` (**1 kolom** di mobile, **2 kolom** di tablet, **3 kolom** di desktop `xl`), setiap kartu memiliki tinggi seragam (`h-full min-h-[216px]`), judul ber-ritme konsisten (`min-h-[2.75rem]`), dan footer selalu rata di tepi bawah.
-  - **Keuangan:** 3 kartu metrik Liquid Glass rata tinggi (`auto-rows-fr`, adaptif 1 / 2 / 3 kolom tanpa ruang kosong di tablet), form quick-add *sticky* di desktop (`lg:sticky lg:top-24`), dan baris transaksi adaptif untuk layar mobile sempit.
+  - **Keuangan:** 4 kartu metrik Liquid Glass rata tinggi (`auto-rows-fr`, adaptif **1 / 2×2 / 4 kolom** untuk Saldo Keseluruhan, Saldo Bulan Ini, Pengeluaran Bulan Ini, dan Rasio Tabungan), serta kartu **Catat Transaksi Cepat** & **Riwayat Transaksi** sejajar sempurna tingginya di desktop (`lg:h-[516px]`) dengan scrollbar tipis transparan (`.custom-scrollbar`) sementara tetap mengalir natural di HP.
+  - **Daily Activity:** Daftar checklist *compact scrollable* di desktop (`lg:max-h-[500px]`) dan natural di HP.
   - **Filter Chips Mobile:** Filter Wilayah, Filter Sumber Aktif, dan Filter Kategori Aktivitas menggunakan strip *horizontal swipe* bersih (`.no-scrollbar`) di mobile agar tidak memenuhi layar, lalu otomatis *wrap* rapi di layar `sm+`.
 - **Micro-Animations:**
   - `animate-view-enter` (transisi pindah tab), `animate-card-in` (*staggered entrance*), `shimmer-skeleton` (kilau loading), `progress-sheen` (kilau progress bar), dan `animate-check-pop` (*spring pop* checkbox).
@@ -94,13 +95,13 @@ Seluruh token visual didefinisikan di `app/globals.css` menggunakan **Tailwind C
 ## 3. Alur Interaksi Data
 
 ### A. Modul 1 — Pelacak Keuangan Pribadi (`/api/transactions`)
-- **Cakupan Waktu:** **Per bulan (`YYYY-MM`)**. Query mengambil transaksi dari `YYYY-MM-01` hingga sebelum tanggal 1 bulan berikutnya.
+- **Cakupan Waktu:** Kombinasi **Keseluruhan (all-time)** + **Per Bulan (`YYYY-MM`)**. Server menjalankan query transaksi bulan berjalan dan query total lintas semua bulan secara paralel (`Promise.all`).
 - **Perhitungan Server-Side:**
-  - `totalIncome`, `totalExpense`, `totalSaving`
-  - `balance = totalIncome - totalExpense - totalSaving` *(reset per bulan berjalan)*
+  - `overallBalance` & `overallSaving`: sisa saldo dan total tabungan keseluruhan lintas semua bulan.
+  - `totalIncome`, `totalExpense`, `totalSaving`, `balance`: ringkasan khusus bulan yang dipilih.
   - `savingRatioPercent = round((totalSaving / totalIncome) * 100, 1)`
   - `weeklyBudgetRemaining = balance / sisa_minggu_bulan_ini`
-- **Mutasi:** `POST /api/transactions` memvalidasi tipe (`income | expense | saving`), kategori, dan nominal bulat positif; `DELETE /api/transactions/[id]` menghapus item secara optimistic lalu menyinkronkan ulang ringkasan bulanan.
+- **Mutasi & Filter:** `POST /api/transactions` memvalidasi tipe (`income | expense | saving`), kategori, dan nominal bulat positif; `DELETE /api/transactions/[id]` menghapus item secara optimistic lalu menyinkronkan ulang ringkasan. UI dilengkapi filter cepat (`Semua`, `Keluar`, `Masuk`, `Tabung`).
 
 ### B. Modul 2 — Daily Activity Tracker (`/api/activities`)
 - **Cakupan Waktu:** **Per hari (`YYYY-MM-DD`)** dengan navigasi *Hari Sebelumnya / Hari Ini / Hari Berikutnya* dan *date picker*.
@@ -113,7 +114,7 @@ Seluruh token visual didefinisikan di `app/globals.css` menggunakan **Tailwind C
   - Saat mode **Semua Sumber**, server melakukan *round-robin interleaving* (hingga **12 top berita** untuk kategori ≥ 8 sumber, atau **10 top berita** untuk kategori lain) agar semua kampus, brand Big Tech, dan media tampil merata.
   - Saat user mengklik salah satu chip di **Filter Sumber Aktif** (misalnya `MIT News`, `NVIDIA`, `OpenAI`, `Al Jazeera`), server memuat langsung hingga **10 berita terbaru khusus dari sumber tersebut** tanpa menghilangkan daftar chip sumber lain di Glassmorphic Filter Dock.
 - **Caching & Pembaruan Otomatis:** Respon `/api/news` di-cache oleh Next.js/Vercel selama **1800 detik (30 menit)** (`revalidate = 1800`, `s-maxage=1800`), sehingga berita otomatis segar mengikuti pembaruan sumber aslinya setiap 30 menit.
-- **AI Summarizer (Gemini 3.1 Flash-Lite):** Tombol **"Ringkas Hari Ini"** mengirim headline yang sedang tampil (hingga 12 berita) ke `POST /api/news/summarize`. Server memanggil `@google/genai` (`gemini-3.1-flash-lite`) dengan `responseMimeType: "application/json"` untuk menghasilkan **3–5 poin ringkasan Bahasa Indonesia yang padat dan objektif**. Hasilnya di-cache di memori UI per kunci `category:region:source` (mis. `umum:timur_tengah:Al Jazeera` atau `manufaktur:NVIDIA`) agar ringkasan AI selalu spesifik sesuai filter aktif.
+- **AI Summarizer (Gemini 3.1 Flash-Lite + Fallback):** Tombol **"Ringkas Hari Ini"** mengirim headline yang sedang tampil (hingga 12 berita) ke `POST /api/news/summarize`. Server memanggil `@google/genai` menggunakan **`gemini-3.1-flash-lite`** (~1–2 detik, `responseMimeType: "application/json"`, `maxOutputTokens: 512`) dengan otomatis fallback ke **`gemini-3.5-flash-lite`** jika server sedang padat (`503`), untuk menghasilkan **3–5 poin ringkasan Bahasa Indonesia yang padat dan objektif**. Hasilnya di-cache di memori UI per kunci `category:region:source` agar ringkasan AI selalu spesifik sesuai filter aktif.
 
 ---
 
@@ -172,6 +173,7 @@ jamal_app/
 │   ├── types.ts                        # Definisi tipe TypeScript bersama (Frontend & API)
 │   └── format.ts                       # Helper format Rupiah, tanggal lokal ID, durasi, waktu relatif
 ├── app/
+│   ├── icon.svg                        # Favicon SVG menggunakan logo Command dari navbar
 │   ├── layout.tsx                      # Root layout & Google Font Plus Jakarta Sans
 │   ├── globals.css                     # Utility Neumorphism, Glassmorphism, & keyframes animasi
 │   ├── page.tsx                        # Entry point halaman utama
