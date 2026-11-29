@@ -70,16 +70,38 @@ export async function POST(request: NextRequest) {
       .join("\n");
 
     const ai = new GoogleGenAI({ apiKey });
+    const promptContents = `Kategori: ${categoryLabel}\n\nDaftar Berita Terkini:\n${formattedList}\n\nRingkas tren utama dari berita-berita di atas ke dalam JSON { "summary": [...] }.`;
 
-    const response = await ai.models.generateContent({
-      model: "gemini-3.8-flash",
-      contents: `Kategori: ${categoryLabel}\n\nDaftar Berita Terkini:\n${formattedList}\n\nRingkas tren utama dari berita-berita di atas ke dalam JSON { "summary": [...] }.`,
-      config: {
-        systemInstruction: SYSTEM_PROMPT,
-        responseMimeType: "application/json",
-        temperature: 0.3,
-      },
-    });
+    let response;
+    let lastError: unknown;
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        response = await ai.models.generateContent({
+          model: "gemini-3.8-flash",
+          contents: promptContents,
+          config: {
+            systemInstruction: SYSTEM_PROMPT,
+            responseMimeType: "application/json",
+            temperature: 0.3,
+          },
+        });
+        break;
+      } catch (err) {
+        lastError = err;
+        const errText = err instanceof Error ? err.message : String(err);
+        const isTransient = errText.includes("503") || errText.includes("UNAVAILABLE");
+        if (attempt === 0 && isTransient) {
+          await new Promise((resolve) => setTimeout(resolve, 1500));
+          continue;
+        }
+        throw err;
+      }
+    }
+
+    if (!response) {
+      throw lastError ?? new Error("Server Gemini sedang sibuk. Silakan coba lagi.");
+    }
 
     const rawText = response.text?.trim() ?? "";
     let summary: string[] = [];
@@ -118,8 +140,26 @@ export async function POST(request: NextRequest) {
       generatedAt: new Date().toISOString(),
     });
   } catch (err) {
-    const message =
+    const rawMessage =
       err instanceof Error ? err.message : "Gagal membuat ringkasan berita.";
-    return NextResponse.json({ error: message }, { status: 500 });
+    if (rawMessage.includes("503") || rawMessage.includes("UNAVAILABLE")) {
+      return NextResponse.json(
+        {
+          error:
+            "Server Gemini sedang mengalami trafik tinggi sementara (503). Tunggu beberapa detik lalu klik 'Ringkas Hari Ini' lagi.",
+        },
+        { status: 503 }
+      );
+    }
+    if (rawMessage.includes("429") || rawMessage.includes("RESOURCE_EXHAUSTED")) {
+      return NextResponse.json(
+        {
+          error:
+            "Batas kuota sementara Free Tier tercapai (429). Tunggu 1 menit lalu coba lagi.",
+        },
+        { status: 429 }
+      );
+    }
+    return NextResponse.json({ error: rawMessage }, { status: 500 });
   }
 }
