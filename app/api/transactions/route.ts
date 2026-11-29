@@ -22,7 +22,11 @@ function getMonthRange(month: string): { startDate: string; nextMonthStart: stri
   return { startDate, nextMonthStart };
 }
 
-function computeSummary(transactions: Transaction[], month: string): TransactionSummary {
+function computeSummary(
+  transactions: Transaction[],
+  month: string,
+  allTransactions: { type: TransactionType; amount: number }[]
+): TransactionSummary {
   let totalIncome = 0;
   let totalExpense = 0;
   let totalSaving = 0;
@@ -33,7 +37,18 @@ function computeSummary(transactions: Transaction[], month: string): Transaction
     else if (tx.type === "saving") totalSaving += tx.amount;
   }
 
+  let overallIncome = 0;
+  let overallExpense = 0;
+  let overallSaving = 0;
+
+  for (const tx of allTransactions) {
+    if (tx.type === "income") overallIncome += tx.amount;
+    else if (tx.type === "expense") overallExpense += tx.amount;
+    else if (tx.type === "saving") overallSaving += tx.amount;
+  }
+
   const balance = totalIncome - totalExpense - totalSaving;
+  const overallBalance = overallIncome - overallExpense - overallSaving;
   const savingRatioPercent =
     totalIncome > 0 ? Math.round((totalSaving / totalIncome) * 1000) / 10 : 0;
 
@@ -55,6 +70,8 @@ function computeSummary(transactions: Transaction[], month: string): Transaction
     balance,
     savingRatioPercent,
     weeklyBudgetRemaining,
+    overallBalance,
+    overallSaving,
   };
 }
 
@@ -73,23 +90,37 @@ export async function GET(request: NextRequest) {
     const { startDate, nextMonthStart } = getMonthRange(month);
     const supabase = getSupabaseAdmin();
 
-    const { data, error } = await supabase
-      .from("transactions")
-      .select("id, type, category, amount, note, transaction_date, created_at")
-      .gte("transaction_date", startDate)
-      .lt("transaction_date", nextMonthStart)
-      .order("transaction_date", { ascending: false })
-      .order("created_at", { ascending: false });
+    const [monthlyRes, overallRes] = await Promise.all([
+      supabase
+        .from("transactions")
+        .select("id, type, category, amount, note, transaction_date, created_at")
+        .gte("transaction_date", startDate)
+        .lt("transaction_date", nextMonthStart)
+        .order("transaction_date", { ascending: false })
+        .order("created_at", { ascending: false }),
+      supabase.from("transactions").select("type, amount"),
+    ]);
 
-    if (error) {
+    if (monthlyRes.error) {
       return NextResponse.json(
-        { error: `Gagal memuat transaksi: ${error.message}` },
+        { error: `Gagal memuat transaksi: ${monthlyRes.error.message}` },
         { status: 500 }
       );
     }
 
-    const transactions = (data ?? []) as Transaction[];
-    const summary = computeSummary(transactions, month);
+    if (overallRes.error) {
+      return NextResponse.json(
+        { error: `Gagal memuat total saldo keseluruhan: ${overallRes.error.message}` },
+        { status: 500 }
+      );
+    }
+
+    const transactions = (monthlyRes.data ?? []) as Transaction[];
+    const allTransactions = (overallRes.data ?? []) as {
+      type: TransactionType;
+      amount: number;
+    }[];
+    const summary = computeSummary(transactions, month, allTransactions);
 
     return NextResponse.json({
       month,

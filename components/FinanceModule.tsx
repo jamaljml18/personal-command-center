@@ -5,6 +5,7 @@ import {
   ArrowDownCircle,
   ArrowUpCircle,
   Calendar,
+  Landmark,
   PiggyBank,
   Plus,
   RefreshCw,
@@ -34,6 +35,8 @@ const DEFAULT_SUMMARY: TransactionSummary = {
   balance: 0,
   savingRatioPercent: 0,
   weeklyBudgetRemaining: 0,
+  overallBalance: 0,
+  overallSaving: 0,
 };
 
 const TYPE_CONFIG: Record<
@@ -233,61 +236,91 @@ export default function FinanceModule() {
         </div>
       )}
 
-      {/* 3 Equal-Height Liquid Glass Summary Cards */}
-      <div className="grid auto-rows-fr grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-        {/* Card 1: Sisa Saldo */}
-        <div className="liquid-glass liquid-glass-interactive animate-card-in flex h-full flex-col justify-between rounded-3xl p-5 sm:p-6">
+      {/* 4 Equal-Height Liquid Glass Summary Cards (Overall + Monthly) */}
+      <div className="grid auto-rows-fr grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {/* Card 1: Sisa Saldo Keseluruhan (All-Time) */}
+        <div className="liquid-glass liquid-glass-interactive animate-card-in flex h-full flex-col justify-between rounded-3xl p-5">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold tracking-wider text-slate-500 uppercase">
-                Sisa Saldo
+              <span className="text-[11px] font-bold tracking-wider text-slate-500 uppercase">
+                Saldo Keseluruhan
               </span>
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500/18 to-indigo-500/18 text-blue-600 ring-1 ring-white/85">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500/18 to-blue-500/18 text-teal-600 ring-1 ring-white/85">
+                <Landmark className="h-4 w-4" />
+              </div>
+            </div>
+            <p
+              className={`mt-3.5 break-words text-2xl font-extrabold tracking-tight tabular-nums ${
+                summary.overallBalance < 0 ? "text-rose-600" : "text-slate-800"
+              }`}
+            >
+              {formatRupiah(summary.overallBalance)}
+            </p>
+          </div>
+          <div className="mt-4 flex items-center justify-between gap-2 border-t border-white/70 pt-3 text-xs text-slate-600">
+            <span>Total Tabungan</span>
+            <span className="font-bold text-teal-700 tabular-nums">
+              {formatRupiah(summary.overallSaving)}
+            </span>
+          </div>
+        </div>
+
+        {/* Card 2: Sisa Saldo Bulan Ini */}
+        <div
+          className="liquid-glass liquid-glass-interactive animate-card-in flex h-full flex-col justify-between rounded-3xl p-5"
+          style={{ animationDelay: "50ms" }}
+        >
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-bold tracking-wider text-slate-500 uppercase">
+                Saldo Bulan Ini
+              </span>
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500/18 to-indigo-500/18 text-blue-600 ring-1 ring-white/85">
                 <Wallet className="h-4 w-4" />
               </div>
             </div>
             <p
-              className={`mt-4 break-words text-2xl font-extrabold tracking-tight tabular-nums sm:text-3xl ${
+              className={`mt-3.5 break-words text-2xl font-extrabold tracking-tight tabular-nums ${
                 summary.balance < 0 ? "text-rose-600" : "text-slate-800"
               }`}
             >
               {formatRupiah(summary.balance)}
             </p>
           </div>
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-white/70 pt-3 text-xs text-slate-600">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-1.5 border-t border-white/70 pt-3 text-xs text-slate-600">
             <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
               <TrendingUp className="h-3.5 w-3.5 shrink-0" />
               {formatRupiah(summary.totalIncome)}
             </span>
-            <span className="rounded-full bg-white/70 px-2.5 py-0.5 font-semibold text-slate-600">
+            <span className="rounded-full bg-white/70 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
               {formatRupiah(summary.weeklyBudgetRemaining)}/mgg
             </span>
           </div>
         </div>
 
-        {/* Card 2: Total Pengeluaran */}
+        {/* Card 3: Total Pengeluaran Bulan Ini */}
         <div
-          className="liquid-glass liquid-glass-interactive animate-card-in flex h-full flex-col justify-between rounded-3xl p-5 sm:p-6"
-          style={{ animationDelay: "60ms" }}
+          className="liquid-glass liquid-glass-interactive animate-card-in flex h-full flex-col justify-between rounded-3xl p-5"
+          style={{ animationDelay: "100ms" }}
         >
           <div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold tracking-wider text-slate-500 uppercase">
-                Total Pengeluaran
+              <span className="text-[11px] font-bold tracking-wider text-slate-500 uppercase">
+                Pengeluaran Bulan Ini
               </span>
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-500/18 to-orange-400/18 text-rose-600 ring-1 ring-white/85">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-500/18 to-orange-400/18 text-rose-600 ring-1 ring-white/85">
                 <TrendingDown className="h-4 w-4" />
               </div>
             </div>
-            <p className="mt-4 break-words text-2xl font-extrabold tracking-tight text-slate-800 tabular-nums sm:text-3xl">
+            <p className="mt-3.5 break-words text-2xl font-extrabold tracking-tight text-slate-800 tabular-nums">
               {formatRupiah(summary.totalExpense)}
             </p>
           </div>
-          <div className="mt-5 border-t border-white/70 pt-3 text-xs text-slate-600">
+          <div className="mt-4 border-t border-white/70 pt-3 text-xs text-slate-600">
             {summary.totalIncome > 0 ? (
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between font-medium">
-                  <span>Porsi dari pemasukan</span>
+                  <span>Porsi pemasukan</span>
                   <span className="font-bold text-rose-600 tabular-nums">{expenseRatio}%</span>
                 </div>
                 <div className="neu-inset h-1.5 w-full overflow-hidden rounded-full">
@@ -298,31 +331,31 @@ export default function FinanceModule() {
                 </div>
               </div>
             ) : (
-              <span>Belum ada pemasukan tercatat bulan ini</span>
+              <span>Belum ada pemasukan bulan ini</span>
             )}
           </div>
         </div>
 
-        {/* Card 3: Rasio Tabungan % */}
+        {/* Card 4: Rasio Tabungan % Bulan Ini */}
         <div
-          className="liquid-glass liquid-glass-interactive animate-card-in flex h-full flex-col justify-between rounded-3xl p-5 sm:col-span-2 sm:p-6 lg:col-span-1"
-          style={{ animationDelay: "120ms" }}
+          className="liquid-glass liquid-glass-interactive animate-card-in flex h-full flex-col justify-between rounded-3xl p-5"
+          style={{ animationDelay: "150ms" }}
         >
           <div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold tracking-wider text-slate-500 uppercase">
+              <span className="text-[11px] font-bold tracking-wider text-slate-500 uppercase">
                 Rasio Tabungan
               </span>
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500/18 to-teal-400/18 text-indigo-600 ring-1 ring-white/85">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500/18 to-teal-400/18 text-indigo-600 ring-1 ring-white/85">
                 <PiggyBank className="h-4 w-4" />
               </div>
             </div>
-            <p className="mt-4 text-2xl font-extrabold tracking-tight text-slate-800 tabular-nums sm:text-3xl">
+            <p className="mt-3.5 text-2xl font-extrabold tracking-tight text-slate-800 tabular-nums">
               {summary.savingRatioPercent}%
             </p>
           </div>
-          <div className="mt-5 flex items-center justify-between gap-2 border-t border-white/70 pt-3 text-xs text-slate-600">
-            <span>Total Tabungan</span>
+          <div className="mt-4 flex items-center justify-between gap-2 border-t border-white/70 pt-3 text-xs text-slate-600">
+            <span>Tabungan Bulan Ini</span>
             <span className="font-bold text-indigo-700 tabular-nums">
               {formatRupiah(summary.totalSaving)}
             </span>

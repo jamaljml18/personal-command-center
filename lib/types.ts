@@ -17,6 +17,8 @@ export interface TransactionSummary {
   balance: number;
   savingRatioPercent: number;
   weeklyBudgetRemaining: number;
+  overallBalance: number;
+  overallSaving: number;
 }
 
 export interface TransactionsResponse {
