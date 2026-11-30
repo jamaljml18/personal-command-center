@@ -1,6 +1,6 @@
 # Personal Command Center
 
-**Personal Command Center** adalah aplikasi web produktivitas pribadi berbasis **Next.js (App Router) + TypeScript** yang dirancang untuk di-deploy langsung ke **Vercel**. Aplikasi ini menyatukan tiga modul inti dalam satu antarmuka responsif berdesain **Hybrid Liquid Glass + Soft Light Neumorphism** dengan kartu responsif, bayangan pill yang mengikuti bentuk rounded, dan animasi bertahap yang lembut:
+**Personal Command Center** adalah aplikasi web produktivitas pribadi berbasis **Next.js (App Router) + TypeScript** yang dirancang untuk di-deploy langsung ke **Vercel**. Aplikasi ini menyatukan tiga modul inti dalam satu antarmuka responsif berdesain **Hybrid Liquid Glass + Soft Light Neumorphism** dengan **tema terang/gelap**, kartu responsif, bayangan pill yang mengikuti bentuk rounded, dan animasi bertahap yang lembut:
 
 1. **Pelacak Keuangan Pribadi** — Pencatatan pemasukan, pengeluaran, tabungan, **Saldo Keseluruhan (lintas bulan)**, saldo & rasio tabungan **per bulan (`YYYY-MM`)**, filter cepat riwayat, dan estimasi sisa budget mingguan.
 2. **Daily Activity Tracker** — Manajemen rutinitas & target harian **per tanggal (`YYYY-MM-DD`)** dengan progress bar animatif, filter kategori, durasi, dan checklist *optimistic UI*.
@@ -19,6 +19,8 @@
 7. [Referensi Endpoint API](#7-referensi-endpoint-api)
 8. [Panduan Kustomisasi Cepat](#8-panduan-kustomisasi-cepat)
 9. [Menjalankan Lokal & Deploy ke Vercel](#9-menjalankan-lokal--deploy-ke-vercel)
+
+Panduan tampilan: [Tema terang dan gelap](#tema-terang-dan-gelap) · [Ritme animasi](#ritme-animasi) · [Bayangan rounded pada filter](#bayangan-rounded-pada-filter).
 
 ---
 
@@ -89,6 +91,37 @@ Gaya visual menggunakan **Liquid Glass + Soft Light Neumorphism**, Tailwind CSS,
 - **Animasi:** menggunakan dua kurva gerak bersama, `--ease-fluid` untuk perlambatan gerakan dan `--ease-gentle` untuk perubahan cahaya/bayangan. Navbar dan kartu muncul bertahap, ikon kategori merespons pilihan dengan gerakan singkat, dan kilau progress diberi jeda agar tampil tenang. Rincian durasi ada pada tabel di bawah.
 - **Responsif:** Radar Tren menggunakan grid 1/2/3 kolom. Empat kartu metrik Keuangan memakai 1/2/4 kolom; formulir dan riwayat sejajar pada desktop. Filter sumber, wilayah, dan aktivitas bisa digeser horizontal pada ponsel dan membungkus pada layar lebih lebar.
 - **Aksesibilitas:** mendukung `prefers-reduced-motion`, indikator fokus keyboard, tautan **Langsung ke konten**, dan status navigasi `aria-current`. Efek hover mengangkat kartu dinonaktifkan pada perangkat tanpa hover. Browser tanpa `backdrop-filter` mendapat latar panel solid.
+
+### Tema Terang dan Gelap
+
+Dashboard dan halaman PIN mendukung dua pilihan tema: **terang** dan **gelap**. Keduanya memakai liquid glass dan neumorphism; dark mode menggunakan latar navy, kaca kebiruan, pantulan redup, dan bayangan yang lebih gelap. Warna teks, input, badge status, kartu kategori, filter pill, serta ringkasan AI ikut menyesuaikan.
+
+**Cara menggunakan:**
+
+1. Klik tombol **bulan** di sebelah **Kunci aplikasi** untuk mengaktifkan mode gelap.
+2. Klik tombol **matahari** pada posisi yang sama untuk kembali ke mode terang. Tombol tersedia pada navbar ponsel maupun desktop, serta di pojok kanan atas halaman PIN.
+3. Pilihan langsung berlaku untuk seluruh modul. Jika penyimpanan browser tersedia, pilihan tetap digunakan setelah refresh dan ketika mengunci atau membuka aplikasi kembali pada origin yang sama.
+
+| Kondisi | Perilaku tema |
+| :--- | :--- |
+| Belum ada pilihan tersimpan | Mengikuti `prefers-color-scheme` perangkat, termasuk saat pengaturan sistem berubah |
+| Pengguna memilih lewat tombol | Menyimpan `light` atau `dark` pada key `pcc-theme` di `localStorage`; pilihan manual mengesampingkan tema perangkat |
+| Tema diubah pada tab browser lain | Diterapkan melalui event `storage` pada tab dengan origin yang sama |
+| Penyimpanan browser diblokir | Tombol tetap berfungsi selama halaman aktif; pilihan tidak bertahan setelah reload |
+| Preferensi dihapus atau nilainya tidak valid | Kembali mengikuti tema perangkat |
+
+Untuk kembali mengikuti perangkat, hapus key `pcc-theme` melalui **DevTools → Application/Storage → Local Storage**, lalu muat ulang halaman. Tombol tema bergantian antara terang dan gelap; tidak menyediakan pilihan otomatis ketiga. Preferensi disimpan lokal di browser, sehingga tidak disinkronkan melalui akun atau antarperangkat.
+
+**Implementasi:**
+
+- `lib/theme.ts` menyediakan `resolveTheme`, `THEME_STORAGE_KEY`, dan `themeInitScript`.
+- `app/layout.tsx` menjalankan skrip awal untuk menerapkan kelas `dark` sebelum tampilan halaman, lalu membungkus halaman dengan `ThemeProvider`. `suppressHydrationWarning` pada elemen HTML mengakomodasi kelas tema yang diterapkan sebelum hidrasi.
+- `components/ThemeProvider.tsx` mengelola state, pilihan tersimpan, perubahan tema sistem, serta sinkronisasi antartab. `components/ThemeToggle.tsx` menyediakan tombol bulan/matahari dengan label aksesibel dan `aria-pressed`.
+- `components/Navbar.tsx` menggunakan `NavbarActions` untuk menempatkan tombol tema berdampingan dengan tombol kunci pada kedua tata letak responsif.
+- `tailwind.config.ts` memakai `darkMode: "class"`. Permukaan, pantulan, dan bayangan diatur melalui `html.dark` pada `app/globals.css`; warna komponen menggunakan varian `dark:`. `color-scheme` juga menyesuaikan kontrol native, termasuk input tanggal.
+- Ikon bulan/matahari bertransisi mengikuti kelas tema; pengaturan reduced motion tetap berlaku.
+
+Dark mode tidak memerlukan environment variable, endpoint API, atau perubahan skema database tambahan.
 
 ### Ritme Animasi
 
@@ -257,7 +290,7 @@ jamal_app/
 ├── .env.example                        # Template environment variables
 ├── middleware.ts                       # Proteksi semua halaman & API dengan cookie sesi 24 jam
 ├── next.config.ts                      # Konfigurasi Next.js
-├── tailwind.config.ts                  # Konfigurasi Tailwind CSS v3 & font Plus Jakarta Sans
+├── tailwind.config.ts                  # Tailwind CSS v3, darkMode class, & font Plus Jakarta Sans
 ├── postcss.config.mjs                  # Plugin PostCSS (tailwindcss + autoprefixer)
 ├── package.json                        # Dependency & script (dev, build, start, typecheck)
 ├── supabase/
@@ -266,11 +299,12 @@ jamal_app/
 │   ├── auth.ts                         # Web Crypto HMAC-SHA256 signer & verifier (24 jam)
 │   ├── supabase.ts                     # Server-only Supabase admin client (singleton)
 │   ├── rss-sources.ts                  # Seluruh sumber RSS, filter wilayah, dan metadata tab
+│   ├── theme.ts                          # Resolver tema, key penyimpanan, & skrip tampilan awal
 │   ├── types.ts                        # Definisi tipe TypeScript bersama (Frontend & API)
 │   └── format.ts                       # Helper format Rupiah, tanggal lokal ID, durasi, waktu relatif
 ├── app/
 │   ├── icon.svg                        # Favicon SVG menggunakan logo Command dari navbar
-│   ├── layout.tsx                      # Root layout & Google Font Plus Jakarta Sans
+│   ├── layout.tsx                      # Root layout, inisialisasi tema, provider, & font Plus Jakarta Sans
 │   ├── globals.css                     # Utility Liquid Glass, Neumorphism, & keyframes animasi
 │   ├── page.tsx                        # Entry point halaman utama
 │   ├── unlock/
@@ -291,7 +325,9 @@ jamal_app/
 └── components/
     ├── CommandCenter.tsx               # Shell dashboard, skip link, & view switcher
     ├── GlassAtmosphere.tsx             # Ambient orbs, halo, & sorotan kartu mengikuti pointer
-    ├── Navbar.tsx                      # Navbar kaca responsif, indikator geser, & tombol kunci
+    ├── ThemeProvider.tsx               # State tema, preferensi perangkat, & sinkronisasi penyimpanan
+    ├── ThemeToggle.tsx                 # Tombol bulan/matahari di navbar dan halaman PIN
+    ├── Navbar.tsx                      # Navbar responsif, indikator geser, tema, & tombol kunci
     ├── FinanceModule.tsx               # UI Pelacak Keuangan (glass cards, neu form, riwayat)
     ├── ActivityModule.tsx              # UI Daily Activity (date picker, progress bar, checklist)
     └── NewsRadarModule.tsx             # UI Radar Tren (6 kategori, filter wilayah/sumber, AI box, kartu berita)
@@ -325,6 +361,7 @@ jamal_app/
 - **Mengubah Jeda Masuk Kartu Kategori:** Atur `animationDelay` pada pemetaan `CATEGORY_TABS` di `components/NewsRadarModule.tsx`; jeda saat ini bertambah 40 ms per kartu.
 - **Menyesuaikan Bayangan Filter:** Edit padding/margin `.filter-chip-strip` dan shadow tombol di `app/globals.css`. Wadah ini dipakai bersama oleh filter Aktivitas, Keuangan, dan Radar Tren.
 - **Menambah Kategori Berita:** Selaraskan union `NewsCategory` di `lib/types.ts`, `RSS_SOURCES` dan `NEWS_CATEGORY_META` di `lib/rss-sources.ts`, `CATEGORY_TABS` di `components/NewsRadarModule.tsx`, serta pesan validasi kategori di `app/api/news/route.ts`. Perbarui juga tabel kategori pada README.
+- **Menyesuaikan Dark Mode:** Atur permukaan `html.dark` di `app/globals.css` dan varian `dark:` pada komponen. Perilaku awal/persistensi berada di `lib/theme.ts` dan `components/ThemeProvider.tsx`.
 - **Mengubah Atmosfer & Sorotan Pointer:** Edit `components/GlassAtmosphere.tsx`; warna, ukuran halo, dan pantulannya diatur di `app/globals.css`.
 - **Mengubah Batas Berita:** Edit `perSourceLimit` dan `maxItems` di `app/api/news/route.ts`. Batas ringkasan AI diatur terpisah oleh `.slice(0, 12)` di `app/api/news/summarize/route.ts`.
 - **Menggunakan Filter Sumber lewat API:** Nilai `source` harus sesuai nama pada konfigurasi, misalnya `/api/news?category=teknologi&source=IEEE%20Spectrum`. Pencocokan tidak membedakan huruf besar/kecil; nama yang tidak cocok kembali ke mode semua sumber.
@@ -380,6 +417,8 @@ jamal_app/
 | Kampus atau media belum muncul di chip sumber | Chip mode Semua Sumber berasal dari `sourcesUsed`. Feed yang gagal atau kosong tidak masuk daftar tersebut; periksa juga kategori dan wilayah yang dipilih. |
 | Ringkasan tidak mencakup seluruh daftar gabungan | Server membatasi input ke 12 headline pertama. Pilih satu sumber untuk meringkas hingga 10 artikelnya. |
 | Bayangan chip terlihat terpotong atau bersudut | Pastikan wadah memakai `.filter-chip-strip` dan padding scrollport tidak ditimpa. Periksa clipping pada elemen induk sebelum mengubah radius tombol. |
+| Tema tidak bertahan setelah halaman dimuat ulang | Pastikan penyimpanan browser diizinkan. Jika `localStorage` diblokir, aplikasi hanya mempertahankan pilihan selama sesi halaman. Hapus key `pcc-theme` untuk kembali mengikuti tema perangkat. |
+| Tema tidak mengikuti perubahan tema perangkat | Pilihan manual tersimpan mengesampingkan pengaturan sistem. Hapus key `pcc-theme`, lalu reload untuk mengikuti perangkat kembali. |
 | Animasi tidak bergerak | Periksa pengaturan reduced motion pada perangkat/browser. Saat aktif, animasi dan transisi sengaja dinonaktifkan. |
 | PowerShell memblokir `npm.ps1` | Gunakan `npm.cmd install`, `npm.cmd run dev`, `npm.cmd run typecheck`, atau `npm.cmd run build`. |
 | Build gagal dengan `EPERM` pada `.next/trace` | Hentikan server development proyek ini sebelum menjalankan build, lalu coba kembali agar proses tidak memakai output `.next` bersamaan. |

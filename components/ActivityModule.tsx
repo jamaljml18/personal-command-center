@@ -30,17 +30,17 @@ const STATUS_BADGE: Record<
 > = {
   todo: {
     label: "To Do",
-    className: "bg-slate-100/90 text-slate-600 border-slate-200/90",
+    className: "bg-slate-100/90 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 border-slate-200/90 dark:border-slate-700/25",
     next: "in_progress",
   },
   in_progress: {
     label: "Berjalan",
-    className: "bg-amber-100/85 text-amber-700 border-amber-200/90",
+    className: "bg-amber-100/85 dark:bg-amber-400/15 text-amber-700 dark:text-amber-300 border-amber-200/90 dark:border-amber-400/25",
     next: "done",
   },
   done: {
     label: "Selesai",
-    className: "bg-emerald-100/85 text-emerald-700 border-emerald-200/90",
+    className: "bg-emerald-100/85 dark:bg-emerald-400/15 text-emerald-700 dark:text-emerald-300 border-emerald-200/90 dark:border-emerald-400/25",
     next: "todo",
   },
 };
@@ -184,13 +184,13 @@ export default function ActivityModule() {
       {/* Header + Date Selector */}
       <div className="module-heading flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <span className="text-[11px] font-bold tracking-widest text-blue-600/90 uppercase">
+          <span className="text-[11px] font-bold tracking-widest text-blue-600/90 dark:text-blue-400/90 uppercase">
             Rutinitas & Fokus
           </span>
-          <h2 className="mt-0.5 text-2xl font-extrabold tracking-tight text-slate-800 sm:text-3xl">
+          <h2 className="mt-0.5 text-2xl font-extrabold tracking-tight text-slate-800 dark:text-slate-100 sm:text-3xl">
             Daily Activity Tracker
           </h2>
-          <p className="mt-0.5 text-sm text-slate-600">{formatReadableDate(selectedDate)}</p>
+          <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-300">{formatReadableDate(selectedDate)}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -198,7 +198,7 @@ export default function ActivityModule() {
             type="button"
             onClick={() => setSelectedDate((d) => shiftDateString(d, -1))}
             aria-label="Hari sebelumnya"
-            className="neu-btn flex h-10 w-10 cursor-pointer items-center justify-center rounded-2xl text-slate-700"
+            className="neu-btn flex h-10 w-10 cursor-pointer items-center justify-center rounded-2xl text-slate-700 dark:text-slate-200"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -207,7 +207,7 @@ export default function ActivityModule() {
             type="button"
             onClick={() => setSelectedDate(getTodayDateString())}
             className={`cursor-pointer rounded-2xl px-4 py-2.5 text-xs font-bold transition-all ${
-              isToday ? "neu-tab-active" : "neu-btn text-slate-700"
+              isToday ? "neu-tab-active" : "neu-btn text-slate-700 dark:text-slate-200"
             }`}
           >
             Hari Ini
@@ -217,7 +217,7 @@ export default function ActivityModule() {
             type="button"
             onClick={() => setSelectedDate((d) => shiftDateString(d, 1))}
             aria-label="Hari berikutnya"
-            className="neu-btn flex h-10 w-10 cursor-pointer items-center justify-center rounded-2xl text-slate-700"
+            className="neu-btn flex h-10 w-10 cursor-pointer items-center justify-center rounded-2xl text-slate-700 dark:text-slate-200"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
@@ -227,13 +227,13 @@ export default function ActivityModule() {
             value={selectedDate}
             onChange={(e) => e.target.value && setSelectedDate(e.target.value)}
             aria-label="Pilih tanggal"
-            className="neu-input flex-1 rounded-2xl px-3.5 py-2 text-xs font-semibold text-slate-700 sm:flex-none"
+            className="neu-input flex-1 rounded-2xl px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 sm:flex-none"
           />
         </div>
       </div>
 
       {error && (
-        <div className="liquid-glass animate-card-in rounded-2xl border-rose-200/80 bg-rose-50/75 px-4 py-3 text-sm font-medium text-rose-700">
+        <div className="liquid-glass animate-card-in rounded-2xl border-rose-200/80 dark:border-rose-400/25 bg-rose-50/75 dark:bg-rose-400/10 px-4 py-3 text-sm font-medium text-rose-700 dark:text-rose-300">
           {error}
         </div>
       )}
@@ -242,21 +242,21 @@ export default function ActivityModule() {
       <div className="liquid-glass liquid-glass-interactive rounded-3xl p-5 sm:p-6">
         <div className="module-heading flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <span className="text-xs font-bold tracking-wider text-slate-500 uppercase">
+            <span className="text-xs font-bold tracking-wider text-slate-500 dark:text-slate-400 uppercase">
               Progres Harian
             </span>
             <div className="mt-1.5 flex items-baseline gap-2.5">
-              <span className="text-3xl font-extrabold text-slate-800 tabular-nums sm:text-4xl">
+              <span className="text-3xl font-extrabold text-slate-800 dark:text-slate-100 tabular-nums sm:text-4xl">
                 {summary.completionPercent}%
               </span>
-              <span className="text-sm font-medium text-slate-600">
+              <span className="text-sm font-medium text-slate-600 dark:text-slate-300">
                 ({summary.doneCount} dari {summary.total} selesai)
               </span>
             </div>
           </div>
 
-          <div className="neu-card-sm inline-flex w-fit items-center gap-2 rounded-2xl px-4 py-2 text-xs font-bold text-slate-700">
-            <Clock className="h-4 w-4 text-blue-600" />
+          <div className="neu-card-sm inline-flex w-fit items-center gap-2 rounded-2xl px-4 py-2 text-xs font-bold text-slate-700 dark:text-slate-200">
+            <Clock className="h-4 w-4 text-blue-600 dark:text-blue-400" />
             <span>Total Durasi: {formatDuration(summary.totalDurationMinutes)}</span>
           </div>
         </div>
@@ -274,7 +274,7 @@ export default function ActivityModule() {
 
       {/* Quick-Add Activity Form */}
       <form onSubmit={handleAddActivity} className="neu-card rounded-3xl p-5 sm:p-6">
-        <h3 className="text-sm font-bold text-slate-800">Tambah Aktivitas Baru</h3>
+        <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">Tambah Aktivitas Baru</h3>
         <div className="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12">
           <div className="sm:col-span-2 lg:col-span-5">
             <input
@@ -284,7 +284,7 @@ export default function ActivityModule() {
               placeholder="Apa target aktivitas hari ini?"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="neu-input w-full rounded-2xl px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400"
+              className="neu-input w-full rounded-2xl px-3.5 py-2.5 text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
             />
           </div>
 
@@ -292,7 +292,7 @@ export default function ActivityModule() {
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="neu-input w-full rounded-2xl px-3.5 py-2.5 text-sm font-medium text-slate-800"
+              className="neu-input w-full rounded-2xl px-3.5 py-2.5 text-sm font-medium text-slate-800 dark:text-slate-100"
             >
               {ACTIVITY_CATEGORIES.map((cat) => (
                 <option key={cat} value={cat}>
@@ -311,7 +311,7 @@ export default function ActivityModule() {
               value={durationMinutes}
               onChange={(e) => setDurationMinutes(e.target.value)}
               aria-label="Durasi dalam menit"
-              className="neu-input w-full rounded-2xl px-3.5 py-2.5 text-sm font-medium text-slate-800 tabular-nums placeholder:text-slate-400"
+              className="neu-input w-full rounded-2xl px-3.5 py-2.5 text-sm font-medium text-slate-800 dark:text-slate-100 tabular-nums placeholder:text-slate-400 dark:placeholder:text-slate-500"
             />
           </div>
 
@@ -334,7 +334,7 @@ export default function ActivityModule() {
             placeholder="Catatan singkat (opsional)..."
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            className="neu-input w-full rounded-2xl px-3.5 py-2 text-xs text-slate-700 placeholder:text-slate-400"
+            className="neu-input w-full rounded-2xl px-3.5 py-2 text-xs text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500"
           />
         </div>
       </form>
@@ -349,7 +349,7 @@ export default function ActivityModule() {
               type="button"
               onClick={() => setActiveCategory(chip)}
               className={`shrink-0 cursor-pointer rounded-full px-4 py-1.5 text-xs font-bold transition-all duration-200 ${
-                isActive ? "neu-tab-active" : "neu-btn text-slate-600"
+                isActive ? "neu-tab-active" : "neu-btn text-slate-600 dark:text-slate-300"
               }`}
             >
               {chip}
@@ -369,10 +369,10 @@ export default function ActivityModule() {
             <div className="neu-card-sm flex h-12 w-12 items-center justify-center rounded-2xl text-slate-400">
               <ListChecks className="h-6 w-6" />
             </div>
-            <p className="mt-3.5 text-sm font-bold text-slate-700">
+            <p className="mt-3.5 text-sm font-bold text-slate-700 dark:text-slate-200">
               Belum ada aktivitas pada kategori ini
             </p>
-            <p className="mt-1 max-w-xs text-xs text-slate-500">
+            <p className="mt-1 max-w-xs text-xs text-slate-500 dark:text-slate-400">
               Tambahkan rutinitas atau target harian Anda di atas untuk mulai melacak progres.
             </p>
           </div>
@@ -411,29 +411,29 @@ export default function ActivityModule() {
                   <div className="min-w-0 flex-1">
                     <p
                       className={`text-sm font-bold transition-all duration-200 sm:text-base ${
-                        isDone ? "text-slate-400 line-through" : "text-slate-800"
+                        isDone ? "text-slate-400 line-through" : "text-slate-800 dark:text-slate-100"
                       }`}
                     >
                       {item.title}
                     </p>
                     <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
-                      <span className="rounded-full bg-blue-100/80 px-2.5 py-0.5 font-semibold text-blue-700">
+                      <span className="rounded-full bg-blue-100/80 dark:bg-blue-400/15 px-2.5 py-0.5 font-semibold text-blue-700 dark:text-blue-300">
                         {item.category}
                       </span>
                       {item.duration_minutes > 0 && (
-                        <span className="inline-flex items-center gap-1 font-medium text-slate-500">
+                        <span className="inline-flex items-center gap-1 font-medium text-slate-500 dark:text-slate-400">
                           <Clock className="h-3 w-3" />
                           {formatDuration(item.duration_minutes)}
                         </span>
                       )}
                       {item.note && (
-                        <span className="truncate text-slate-500">· {item.note}</span>
+                        <span className="truncate text-slate-500 dark:text-slate-400">· {item.note}</span>
                       )}
                     </div>
                   </div>
                 </div>
 
-                <div className="flex shrink-0 items-center justify-end gap-2 border-t border-white/60 pt-2.5 sm:border-t-0 sm:pt-0">
+                <div className="flex shrink-0 items-center justify-end gap-2 border-t border-white/60 dark:border-white/10 pt-2.5 sm:border-t-0 sm:pt-0">
                   {/* Status Cycle Pill */}
                   <button
                     type="button"
@@ -448,7 +448,7 @@ export default function ActivityModule() {
                     type="button"
                     onClick={() => handleDelete(item.id)}
                     aria-label="Hapus aktivitas"
-                    className="neu-btn flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl text-slate-400 hover:text-rose-600"
+                    className="neu-btn flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl text-slate-400 hover:text-rose-600 dark:hover:text-rose-400"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>

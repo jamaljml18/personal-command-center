@@ -51,22 +51,22 @@ const TYPE_CONFIG: Record<
 > = {
   expense: {
     label: "Pengeluaran",
-    pillClass: "bg-rose-100/80 text-rose-700 border-rose-200/80",
-    amountClass: "text-rose-600",
+    pillClass: "bg-rose-100/80 dark:bg-rose-400/15 text-rose-700 dark:text-rose-300 border-rose-200/80 dark:border-rose-400/25",
+    amountClass: "text-rose-600 dark:text-rose-400",
     prefix: "-",
     defaultCategory: "Makan & Harian",
   },
   income: {
     label: "Pemasukan",
-    pillClass: "bg-emerald-100/80 text-emerald-700 border-emerald-200/80",
-    amountClass: "text-emerald-600",
+    pillClass: "bg-emerald-100/80 dark:bg-emerald-400/15 text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-400/25",
+    amountClass: "text-emerald-600 dark:text-emerald-400",
     prefix: "+",
     defaultCategory: "Gaji/Tambahan",
   },
   saving: {
     label: "Tabungan",
-    pillClass: "bg-indigo-100/80 text-indigo-700 border-indigo-200/80",
-    amountClass: "text-indigo-600",
+    pillClass: "bg-indigo-100/80 dark:bg-indigo-400/15 text-indigo-700 dark:text-indigo-300 border-indigo-200/80 dark:border-indigo-400/25",
+    amountClass: "text-indigo-600 dark:text-indigo-400",
     prefix: "→ ",
     defaultCategory: "Deposito/Investasi",
   },
@@ -196,26 +196,26 @@ export default function FinanceModule() {
       {/* Header & Month Picker */}
       <div className="module-heading flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <span className="text-[11px] font-bold tracking-widest text-blue-600/90 uppercase">
+          <span className="text-[11px] font-bold tracking-widest text-blue-600/90 dark:text-blue-400/90 uppercase">
             Ringkasan Bulanan
           </span>
-          <h2 className="mt-0.5 text-2xl font-extrabold tracking-tight text-slate-800 sm:text-3xl">
+          <h2 className="mt-0.5 text-2xl font-extrabold tracking-tight text-slate-800 dark:text-slate-100 sm:text-3xl">
             Pelacak Keuangan Pribadi
           </h2>
-          <p className="mt-0.5 text-sm text-slate-600">
+          <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-300">
             Pantau arus kas, rasio tabungan, dan sisa budget mingguan Anda.
           </p>
         </div>
 
         <div className="flex items-center gap-2.5">
           <div className="relative flex flex-1 items-center sm:flex-none">
-            <Calendar className="pointer-events-none absolute left-3.5 h-4 w-4 text-slate-500" />
+            <Calendar className="pointer-events-none absolute left-3.5 h-4 w-4 text-slate-500 dark:text-slate-400" />
             <input
               type="month"
               value={month}
               onChange={(e) => setMonth(e.target.value)}
               aria-label="Pilih bulan"
-              className="neu-input w-full rounded-2xl py-2.5 pr-3.5 pl-10 text-sm font-semibold text-slate-700 sm:w-auto"
+              className="neu-input w-full rounded-2xl py-2.5 pr-3.5 pl-10 text-sm font-semibold text-slate-700 dark:text-slate-200 sm:w-auto"
             />
           </div>
           <button
@@ -223,7 +223,7 @@ export default function FinanceModule() {
             onClick={() => fetchTransactions(month)}
             disabled={loading}
             title="Muat ulang"
-            className="neu-btn flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-2xl text-slate-600 disabled:opacity-50"
+            className="neu-btn flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-2xl text-slate-600 dark:text-slate-300 disabled:opacity-50"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
           </button>
@@ -231,7 +231,7 @@ export default function FinanceModule() {
       </div>
 
       {error && (
-        <div className="liquid-glass animate-card-in rounded-2xl border-rose-200/80 bg-rose-50/75 px-4 py-3 text-sm font-medium text-rose-700">
+        <div className="liquid-glass animate-card-in rounded-2xl border-rose-200/80 dark:border-rose-400/25 bg-rose-50/75 dark:bg-rose-400/10 px-4 py-3 text-sm font-medium text-rose-700 dark:text-rose-300">
           {error}
         </div>
       )}
@@ -242,24 +242,24 @@ export default function FinanceModule() {
         <div className="liquid-glass liquid-glass-interactive animate-card-in flex h-full flex-col justify-between rounded-3xl p-5">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-bold tracking-wider text-slate-500 uppercase">
+              <span className="text-[11px] font-bold tracking-wider text-slate-500 dark:text-slate-400 uppercase">
                 Saldo Keseluruhan
               </span>
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500/18 to-blue-500/18 text-teal-600 ring-1 ring-white/85">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500/18 to-blue-500/18 text-teal-600 dark:text-teal-400 ring-1 ring-white/85 dark:ring-white/10">
                 <Landmark className="h-4 w-4" />
               </div>
             </div>
             <p
               className={`mt-3.5 break-words text-2xl font-extrabold tracking-tight tabular-nums ${
-                summary.overallBalance < 0 ? "text-rose-600" : "text-slate-800"
+                summary.overallBalance < 0 ? "text-rose-600 dark:text-rose-400" : "text-slate-800 dark:text-slate-100"
               }`}
             >
               {formatRupiah(summary.overallBalance)}
             </p>
           </div>
-          <div className="mt-4 flex items-center justify-between gap-2 border-t border-white/70 pt-3 text-xs text-slate-600">
+          <div className="mt-4 flex items-center justify-between gap-2 border-t border-white/70 dark:border-white/10 pt-3 text-xs text-slate-600 dark:text-slate-300">
             <span>Total Tabungan</span>
-            <span className="font-bold text-teal-700 tabular-nums">
+            <span className="font-bold text-teal-700 dark:text-teal-300 tabular-nums">
               {formatRupiah(summary.overallSaving)}
             </span>
           </div>
@@ -272,27 +272,27 @@ export default function FinanceModule() {
         >
           <div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-bold tracking-wider text-slate-500 uppercase">
+              <span className="text-[11px] font-bold tracking-wider text-slate-500 dark:text-slate-400 uppercase">
                 Saldo Bulan Ini
               </span>
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500/18 to-indigo-500/18 text-blue-600 ring-1 ring-white/85">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500/18 to-indigo-500/18 text-blue-600 dark:text-blue-400 ring-1 ring-white/85 dark:ring-white/10">
                 <Wallet className="h-4 w-4" />
               </div>
             </div>
             <p
               className={`mt-3.5 break-words text-2xl font-extrabold tracking-tight tabular-nums ${
-                summary.balance < 0 ? "text-rose-600" : "text-slate-800"
+                summary.balance < 0 ? "text-rose-600 dark:text-rose-400" : "text-slate-800 dark:text-slate-100"
               }`}
             >
               {formatRupiah(summary.balance)}
             </p>
           </div>
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-1.5 border-t border-white/70 pt-3 text-xs text-slate-600">
-            <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-1.5 border-t border-white/70 dark:border-white/10 pt-3 text-xs text-slate-600 dark:text-slate-300">
+            <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-300">
               <TrendingUp className="h-3.5 w-3.5 shrink-0" />
               {formatRupiah(summary.totalIncome)}
             </span>
-            <span className="rounded-full bg-white/70 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
+            <span className="rounded-full bg-white/70 dark:bg-slate-800/70 px-2 py-0.5 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
               {formatRupiah(summary.weeklyBudgetRemaining)}/mgg
             </span>
           </div>
@@ -305,23 +305,23 @@ export default function FinanceModule() {
         >
           <div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-bold tracking-wider text-slate-500 uppercase">
+              <span className="text-[11px] font-bold tracking-wider text-slate-500 dark:text-slate-400 uppercase">
                 Pengeluaran Bulan Ini
               </span>
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-500/18 to-orange-400/18 text-rose-600 ring-1 ring-white/85">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-500/18 to-orange-400/18 text-rose-600 dark:text-rose-400 ring-1 ring-white/85 dark:ring-white/10">
                 <TrendingDown className="h-4 w-4" />
               </div>
             </div>
-            <p className="mt-3.5 break-words text-2xl font-extrabold tracking-tight text-slate-800 tabular-nums">
+            <p className="mt-3.5 break-words text-2xl font-extrabold tracking-tight text-slate-800 dark:text-slate-100 tabular-nums">
               {formatRupiah(summary.totalExpense)}
             </p>
           </div>
-          <div className="mt-4 border-t border-white/70 pt-3 text-xs text-slate-600">
+          <div className="mt-4 border-t border-white/70 dark:border-white/10 pt-3 text-xs text-slate-600 dark:text-slate-300">
             {summary.totalIncome > 0 ? (
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between font-medium">
                   <span>Porsi pemasukan</span>
-                  <span className="font-bold text-rose-600 tabular-nums">{expenseRatio}%</span>
+                  <span className="font-bold text-rose-600 dark:text-rose-400 tabular-nums">{expenseRatio}%</span>
                 </div>
                 <div className="neu-inset h-1.5 w-full overflow-hidden rounded-full">
                   <div
@@ -343,20 +343,20 @@ export default function FinanceModule() {
         >
           <div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-bold tracking-wider text-slate-500 uppercase">
+              <span className="text-[11px] font-bold tracking-wider text-slate-500 dark:text-slate-400 uppercase">
                 Rasio Tabungan
               </span>
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500/18 to-teal-400/18 text-indigo-600 ring-1 ring-white/85">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500/18 to-teal-400/18 text-indigo-600 dark:text-indigo-400 ring-1 ring-white/85 dark:ring-white/10">
                 <PiggyBank className="h-4 w-4" />
               </div>
             </div>
-            <p className="mt-3.5 text-2xl font-extrabold tracking-tight text-slate-800 tabular-nums">
+            <p className="mt-3.5 text-2xl font-extrabold tracking-tight text-slate-800 dark:text-slate-100 tabular-nums">
               {summary.savingRatioPercent}%
             </p>
           </div>
-          <div className="mt-4 flex items-center justify-between gap-2 border-t border-white/70 pt-3 text-xs text-slate-600">
+          <div className="mt-4 flex items-center justify-between gap-2 border-t border-white/70 dark:border-white/10 pt-3 text-xs text-slate-600 dark:text-slate-300">
             <span>Tabungan Bulan Ini</span>
-            <span className="font-bold text-indigo-700 tabular-nums">
+            <span className="font-bold text-indigo-700 dark:text-indigo-300 tabular-nums">
               {formatRupiah(summary.totalSaving)}
             </span>
           </div>
@@ -368,8 +368,8 @@ export default function FinanceModule() {
         {/* Neumorphic Quick-Add Form */}
         <div className="neu-card flex flex-col rounded-3xl p-5 sm:p-6 lg:col-span-5 lg:h-[516px]">
           <div>
-            <h3 className="text-base font-bold text-slate-800">Catat Transaksi Cepat</h3>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <h3 className="text-base font-bold text-slate-800 dark:text-slate-100">Catat Transaksi Cepat</h3>
+            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
               Otomatis tercatat ke tanggal hari ini atau pilih tanggal lain.
             </p>
           </div>
@@ -387,8 +387,8 @@ export default function FinanceModule() {
                     onClick={() => handleTypeChange(itemType)}
                     className={`cursor-pointer rounded-xl py-2.5 text-xs font-bold transition-all duration-200 ${
                       active
-                        ? "neu-card-sm text-blue-700"
-                        : "text-slate-600 hover:text-slate-800"
+                        ? "neu-card-sm text-blue-700 dark:text-blue-300"
+                        : "text-slate-600 dark:text-slate-300 hover:text-slate-800 dark:hover:text-slate-100"
                     }`}
                   >
                     {TYPE_CONFIG[itemType].label}
@@ -399,13 +399,13 @@ export default function FinanceModule() {
 
             {/* Category */}
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-600">
+              <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
                 Kategori
               </label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="neu-input w-full rounded-2xl px-3.5 py-2.5 text-sm font-medium text-slate-800"
+                className="neu-input w-full rounded-2xl px-3.5 py-2.5 text-sm font-medium text-slate-800 dark:text-slate-100"
               >
                 {TRANSACTION_CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
@@ -418,7 +418,7 @@ export default function FinanceModule() {
             {/* Amount & Date */}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-600">
+                <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
                   Nominal (Rp)
                 </label>
                 <input
@@ -429,12 +429,12 @@ export default function FinanceModule() {
                   placeholder="50000"
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
-                  className="neu-input w-full rounded-2xl px-3.5 py-2.5 text-sm font-semibold text-slate-800 tabular-nums placeholder:text-slate-400"
+                  className="neu-input w-full rounded-2xl px-3.5 py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-100 tabular-nums placeholder:text-slate-400 dark:placeholder:text-slate-500"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-600">
+                <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
                   Tanggal
                 </label>
                 <input
@@ -442,14 +442,14 @@ export default function FinanceModule() {
                   required
                   value={transactionDate}
                   onChange={(e) => setTransactionDate(e.target.value)}
-                  className="neu-input w-full rounded-2xl px-3.5 py-2.5 text-sm font-medium text-slate-800"
+                  className="neu-input w-full rounded-2xl px-3.5 py-2.5 text-sm font-medium text-slate-800 dark:text-slate-100"
                 />
               </div>
             </div>
 
             {/* Note */}
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-600">
+              <label className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">
                 Catatan (Opsional)
               </label>
               <input
@@ -458,7 +458,7 @@ export default function FinanceModule() {
                 placeholder="Contoh: Makan siang, bayar kos, top up reksadana..."
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                className="neu-input w-full rounded-2xl px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400"
+                className="neu-input w-full rounded-2xl px-3.5 py-2.5 text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
               />
             </div>
             </div>
@@ -478,8 +478,8 @@ export default function FinanceModule() {
         <div className="liquid-glass flex flex-col rounded-3xl p-5 sm:p-6 lg:col-span-7 lg:h-[516px]">
           <div className="flex shrink-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h3 className="text-base font-bold text-slate-800">Riwayat Transaksi</h3>
-              <p className="text-xs text-slate-500">
+              <h3 className="text-base font-bold text-slate-800 dark:text-slate-100">Riwayat Transaksi</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 {visibleTransactions.length} dari {transactions.length} transaksi pada bulan {month}
               </p>
             </div>
@@ -502,7 +502,7 @@ export default function FinanceModule() {
                     className={`shrink-0 cursor-pointer rounded-full px-3 py-1 text-[11px] font-bold transition-all ${
                       active
                         ? "neu-tab-active"
-                        : "neu-btn text-slate-600 hover:text-slate-800"
+                        : "neu-btn text-slate-600 dark:text-slate-300 hover:text-slate-800 dark:hover:text-slate-100"
                     }`}
                   >
                     {tab.label}
@@ -527,12 +527,12 @@ export default function FinanceModule() {
                 <div className="neu-card-sm flex h-12 w-12 items-center justify-center rounded-2xl text-slate-400">
                   <Wallet className="h-6 w-6" />
                 </div>
-                <p className="mt-3.5 text-sm font-bold text-slate-700">
+                <p className="mt-3.5 text-sm font-bold text-slate-700 dark:text-slate-200">
                   {transactions.length === 0
                     ? "Belum ada transaksi bulan ini"
                     : "Tidak ada transaksi pada filter ini"}
                 </p>
-                <p className="mt-1 max-w-xs text-xs text-slate-500">
+                <p className="mt-1 max-w-xs text-xs text-slate-500 dark:text-slate-400">
                   {transactions.length === 0
                     ? "Mulai catat pemasukan, pengeluaran, atau tabungan di form sebelah kiri."
                     : "Pilih filter lain atau klik Semua untuk melihat seluruh transaksi."}
@@ -562,7 +562,7 @@ export default function FinanceModule() {
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="truncate text-sm font-bold text-slate-800">
+                          <span className="truncate text-sm font-bold text-slate-800 dark:text-slate-100">
                             {tx.category}
                           </span>
                           <span
@@ -571,14 +571,14 @@ export default function FinanceModule() {
                             {cfg.label}
                           </span>
                         </div>
-                        <p className="mt-0.5 truncate text-xs text-slate-500">
+                        <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">
                           {formatShortDate(tx.transaction_date)}
                           {tx.note ? ` · ${tx.note}` : ""}
                         </p>
                       </div>
                     </div>
 
-                    <div className="flex shrink-0 items-center justify-between gap-3 border-t border-slate-200/60 pt-2.5 sm:justify-end sm:border-t-0 sm:pt-0">
+                    <div className="flex shrink-0 items-center justify-between gap-3 border-t border-slate-200/60 dark:border-slate-700/25 pt-2.5 sm:justify-end sm:border-t-0 sm:pt-0">
                       <span
                         className={`text-sm font-bold tabular-nums sm:text-base ${cfg.amountClass}`}
                       >
@@ -590,7 +590,7 @@ export default function FinanceModule() {
                         onClick={() => handleDelete(tx.id)}
                         disabled={deletingId === tx.id}
                         aria-label="Hapus transaksi"
-                        className="neu-btn flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl text-slate-400 hover:text-rose-600 disabled:opacity-50"
+                        className="neu-btn flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 disabled:opacity-50"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>

@@ -13,7 +13,7 @@ export default function CommandCenter() {
 
   return (
     <div className="command-canvas">
-      <a href="#main-content" className="sr-only z-50 rounded-xl bg-white px-5 py-3 font-semibold text-blue-700 focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Langsung ke konten</a>
+      <a href="#main-content" className="sr-only z-50 rounded-xl bg-white dark:bg-slate-900 px-5 py-3 font-semibold text-blue-700 dark:text-blue-300 focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Langsung ke konten</a>
       <GlassAtmosphere />
 
       {/* Foreground Content */}
@@ -28,7 +28,7 @@ export default function CommandCenter() {
           </div>
         </main>
 
-        <footer className="dashboard-footer mx-auto w-full max-w-6xl px-4 py-6 text-center text-xs font-medium text-slate-500/90 sm:px-6">
+        <footer className="dashboard-footer mx-auto w-full max-w-6xl px-4 py-6 text-center text-xs font-medium text-slate-500/90 dark:text-slate-400/90 sm:px-6">
           Personal Command Center
         </footer>
       </div>

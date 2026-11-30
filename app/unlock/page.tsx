@@ -1,5 +1,6 @@
 "use client";
 
+import ThemeToggle from "@/components/ThemeToggle";
 import GlassAtmosphere from "@/components/GlassAtmosphere";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -42,18 +43,21 @@ export default function UnlockPage() {
   return (
     <div className="command-canvas flex min-h-screen items-center justify-center px-4 py-10">
       <GlassAtmosphere />
+      <div className="absolute right-4 top-4 z-20 sm:right-6 sm:top-6">
+        <ThemeToggle className="h-10 w-10 rounded-2xl" />
+      </div>
 
       {/* Liquid Glass Lock Card */}
       <div className="liquid-glass lock-card animate-view-enter relative z-10 w-full max-w-md rounded-3xl p-6 sm:p-8">
         <div className="flex flex-col items-center text-center">
-          <div className="neu-card-sm brand-emblem flex h-14 w-14 items-center justify-center rounded-2xl text-blue-600">
+          <div className="neu-card-sm brand-emblem flex h-14 w-14 items-center justify-center rounded-2xl text-blue-600 dark:text-blue-400">
             <Command className="h-7 w-7" />
           </div>
 
-          <h1 className="mt-4 text-xl font-extrabold tracking-tight text-slate-800 sm:text-2xl">
+          <h1 className="mt-4 text-xl font-extrabold tracking-tight text-slate-800 dark:text-slate-100 sm:text-2xl">
             Personal Command Center
           </h1>
-          <p className="mt-1 text-xs font-medium text-slate-600 sm:text-sm">
+          <p className="mt-1 text-xs font-medium text-slate-600 dark:text-slate-300 sm:text-sm">
             Masukkan PIN / Passcode untuk membuka akses dashboard pribadi Anda.
           </p>
         </div>
@@ -62,9 +66,9 @@ export default function UnlockPage() {
           <div>
             <label
               htmlFor="access-pin"
-              className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-slate-600"
+              className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300"
             >
-              <Lock className="h-3.5 w-3.5 text-blue-600" />
+              <Lock className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
               PIN / Passcode Akses
             </label>
             <div className="relative">
@@ -77,13 +81,13 @@ export default function UnlockPage() {
                 placeholder="Masukkan PIN rahasia..."
                 value={pin}
                 onChange={(e) => setPin(e.target.value)}
-                className="neu-input w-full rounded-2xl py-3 pr-11 pl-4 text-sm font-semibold text-slate-800 placeholder:text-slate-400"
+                className="neu-input w-full rounded-2xl py-3 pr-11 pl-4 text-sm font-semibold text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
               />
               <button
                 type="button"
                 onClick={() => setShowPin((prev) => !prev)}
                 aria-label={showPin ? "Sembunyikan PIN" : "Tampilkan PIN"}
-                className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer rounded-lg p-1 text-slate-400 transition-colors hover:text-slate-700"
+                className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer rounded-lg p-1 text-slate-400 transition-colors hover:text-slate-700 dark:hover:text-slate-200"
               >
                 {showPin ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -91,7 +95,7 @@ export default function UnlockPage() {
           </div>
 
           {error && (
-            <div className="animate-card-in rounded-2xl border border-rose-200/80 bg-rose-50/80 px-3.5 py-2.5 text-xs font-semibold text-rose-700">
+            <div className="animate-card-in rounded-2xl border border-rose-200/80 dark:border-rose-400/25 bg-rose-50/80 dark:bg-rose-400/10 px-3.5 py-2.5 text-xs font-semibold text-rose-700 dark:text-rose-300">
               {error}
             </div>
           )}
@@ -106,8 +110,8 @@ export default function UnlockPage() {
           </button>
         </form>
 
-        <div className="mt-6 flex items-center justify-center gap-1.5 border-t border-white/70 pt-4 text-[11px] font-medium text-slate-500">
-          <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+        <div className="mt-6 flex items-center justify-center gap-1.5 border-t border-white/70 dark:border-white/10 pt-4 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+          <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
           <span>Cookie terenkripsi HttpOnly · Sesi berlaku 24 jam</span>
         </div>
       </div>
