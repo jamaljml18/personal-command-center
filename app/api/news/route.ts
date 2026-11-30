@@ -86,7 +86,7 @@ export async function GET(request: NextRequest) {
 
   if (!isValidNewsCategory(rawCategory)) {
     return NextResponse.json(
-      { error: "Kategori berita harus salah satu dari: umum, teknologi, manufaktur, saham." },
+      { error: "Kategori berita harus salah satu dari: umum, riset, teknologi, bigtech, manufaktur, saham." },
       { status: 400 }
     );
   }
@@ -112,7 +112,12 @@ export async function GET(request: NextRequest) {
       : sources.length >= 4
         ? 3
         : 6;
-  const maxItems = matchedSource ? 10 : sources.length >= 8 ? 12 : 10;
+  // Beri setiap sumber giliran tampil, termasuk kategori dengan banyak feed.
+  const maxItems = matchedSource
+    ? 10
+    : sources.length >= 8
+      ? Math.max(12, sources.length)
+      : 10;
 
   const settled = await Promise.allSettled(
     sources.map((src) => fetchFeed(src, category, perSourceLimit))

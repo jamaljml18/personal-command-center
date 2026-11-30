@@ -17,7 +17,8 @@ export const UMUM_REGION_SOURCES: Record<NewsRegion, RssFeedSource[]> = {
     },
     {
       name: "Kompas",
-      url: "https://rss.kompas.com/api/feed/social?apikey=bc58c81819dff4b8d5c53540a2fc7ffd83e6314a",
+      // Feed Kompas langsung mengembalikan 403; gunakan indeks khusus kompas.com.
+      url: "https://news.google.com/rss/search?q=site:kompas.com+when:7d&hl=id&gl=ID&ceid=ID:id",
     },
   ],
   timur_tengah: [
@@ -86,16 +87,13 @@ export const UMUM_REGION_META: Record<NewsRegion, { label: string }> = {
   eropa: { label: "Eropa" },
 };
 
+// Satu sumber ditempatkan pada kategori utama yang paling sesuai.
 export const RSS_SOURCES: Record<NewsCategory, RssFeedSource[]> = {
   umum: UMUM_REGION_SOURCES.semua,
-  teknologi: [
+  riset: [
     {
       name: "MIT News",
       url: "https://news.mit.edu/topic/mitartificial-intelligence2-rss.xml",
-    },
-    {
-      name: "MIT Tech Review",
-      url: "https://www.technologyreview.com/feed/",
     },
     {
       name: "Stanford News",
@@ -122,8 +120,66 @@ export const RSS_SOURCES: Record<NewsCategory, RssFeedSource[]> = {
       url: "https://news.google.com/rss/search?q=(site:ugm.ac.id/id/berita+OR+%22UGM%22)+riset+OR+teknologi+OR+inovasi+when:30d&hl=id&gl=ID&ceid=ID:id",
     },
     {
+      name: "Caltech",
+      url: "https://news.google.com/rss/search?q=site%3Acaltech.edu+when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
+    },
+    {
+      name: "Olin College of Engineering",
+      url: "https://news.google.com/rss/search?q=site%3Aolin.edu+when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
+    },
+    {
+      name: "Carnegie Mellon University",
+      url: "https://news.google.com/rss/search?q=site%3Acmu.edu+when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
+    },
+    {
+      name: "Georgia Tech",
+      url: "https://news.google.com/rss/search?q=site%3Agatech.edu+when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
+    },
+    {
+      name: "ETH Zurich",
+      url: "https://news.google.com/rss/search?q=site%3Aethz.ch+when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
+    },
+    {
+      name: "KAIST",
+      url: "https://news.google.com/rss/search?q=site%3Akaist.ac.kr+when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
+    },
+    {
+      name: "Tsinghua University",
+      url: "https://news.google.com/rss/search?q=site%3Atsinghua.edu.cn+when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
+    },
+    {
+      name: "NTU Singapore",
+      url: "https://news.google.com/rss/search?q=site%3Antu.edu.sg+when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
+    },
+    {
+      name: "ITS",
+      url: "https://news.google.com/rss/search?q=site%3Aits.ac.id%2Fnews+when%3A30d&hl=id&gl=ID&ceid=ID%3Aid",
+    },
+    {
+      name: "Institute of Science Tokyo",
+      url: "https://news.google.com/rss/search?q=site%3Aisct.ac.jp+when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
+    },
+  ],
+  teknologi: [
+    {
+      name: "MIT Tech Review",
+      url: "https://www.technologyreview.com/feed/",
+    },
+    {
       name: "Hacker News",
       url: "https://hnrss.org/frontpage",
+    },
+    {
+      name: "Ars Technica",
+      url: "https://feeds.arstechnica.com/arstechnica/technology-lab",
+    },
+    {
+      name: "IEEE Spectrum",
+      url: "https://spectrum.ieee.org/feeds/feed.rss",
+    },
+    {
+      name: "Techmeme",
+      url: "https://www.techmeme.com/feed.xml",
     },
     {
       name: "TechCrunch",
@@ -134,11 +190,11 @@ export const RSS_SOURCES: Record<NewsCategory, RssFeedSource[]> = {
       url: "https://www.theverge.com/rss/index.xml",
     },
     {
-      name: "Ars Technica",
-      url: "https://feeds.arstechnica.com/arstechnica/technology-lab",
+      name: "CNBC Technology",
+      url: "https://www.cnbc.com/id/19854910/device/rss/rss.html",
     },
   ],
-  manufaktur: [
+  bigtech: [
     {
       name: "NVIDIA",
       url: "https://news.google.com/rss/search?q=NVIDIA+(GPU+OR+AI+OR+chip+OR+Blackwell+OR+Rubin)+when:14d&hl=en-US&gl=US&ceid=US:en",
@@ -167,9 +223,19 @@ export const RSS_SOURCES: Record<NewsCategory, RssFeedSource[]> = {
       name: "OPPO",
       url: "https://news.google.com/rss/search?q=OPPO+(smartphone+OR+Find+OR+AI+OR+technology)+when:14d&hl=en-US&gl=US&ceid=US:en",
     },
+  ],
+  manufaktur: [
     {
       name: "Manufacturing Dive",
       url: "https://www.manufacturingdive.com/feeds/news/",
+    },
+    {
+      name: "IndustryWeek",
+      url: "https://news.google.com/rss/search?q=site%3Aindustryweek.com+when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
+    },
+    {
+      name: "Manufacturing Digital",
+      url: "https://news.google.com/rss/search?q=site%3Amanufacturingdigital.com+when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
     },
     {
       name: "Supply Chain Dive",
@@ -182,6 +248,14 @@ export const RSS_SOURCES: Record<NewsCategory, RssFeedSource[]> = {
     {
       name: "IIoT World",
       url: "https://www.iiot-world.com/feed/",
+    },
+    {
+      name: "Bisnis.com Manufaktur",
+      url: "https://news.google.com/rss/search?q=site%3Aekonomi.bisnis.com+%28manufaktur+OR+industri+OR+pabrik%29+when%3A30d&hl=id&gl=ID&ceid=ID%3Aid",
+    },
+    {
+      name: "CNBC Indonesia",
+      url: "https://news.google.com/rss/search?q=site%3Acnbcindonesia.com+%28manufaktur+OR+industri+OR+pabrik+OR+PMI%29+when%3A30d&hl=id&gl=ID&ceid=ID%3Aid",
     },
   ],
   saham: [
@@ -200,34 +274,34 @@ export const NEWS_CATEGORY_META: Record<
   NewsCategory,
   { label: string; description: string }
 > = {
-  umum: {
-    label: "Global & Wilayah",
-    description:
-      "Berita dunia & geopolitik dengan filter wilayah Timur Tengah, China, Amerika, dan Eropa",
+  "umum": {
+    "label": "Global & Wilayah",
+    "description": "Berita dunia dan geopolitik, dengan pilihan wilayah Timur Tengah, China, Amerika, dan Eropa."
   },
-  teknologi: {
-    label: "Riset & Tech",
-    description:
-      "Riset kampus dunia & Indonesia (MIT, Stanford, Oxford, NUS, UI, ITB, UGM) serta media tech global",
+  "riset": {
+    "label": "Kampus & Riset",
+    "description": "Penemuan ilmiah, publikasi, dan inovasi dari 17 kampus dunia dan Indonesia."
   },
-  manufaktur: {
-    label: "Big Tech & Industri",
-    description:
-      "NVIDIA, Apple, Google, OpenAI, Anthropic, Xiaomi, OPPO, serta otomasi manufaktur, robotika & rantai pasok",
+  "teknologi": {
+    "label": "Teknologi & Engineering",
+    "description": "Analisis teknologi, perangkat, software, dan engineering dari delapan media pilihan."
   },
-  saham: {
-    label: "Saham",
-    description: "Pergerakan pasar modal, ekonomi makro, dan keuangan global",
+  "bigtech": {
+    "label": "Big Tech & AI",
+    "description": "Perkembangan NVIDIA, Apple, Google, OpenAI, Anthropic, Xiaomi, dan OPPO: AI, chip, serta strategi perusahaan."
   },
+  "manufaktur": {
+    "label": "Industri & Manufaktur",
+    "description": "Pabrik, otomasi, robotika, dan rantai pasok, dengan liputan industri global serta Indonesia."
+  },
+  "saham": {
+    "label": "Saham",
+    "description": "Berita pasar modal, ekonomi makro, dan keuangan global."
+  }
 };
 
 export function isValidNewsCategory(value: string | null): value is NewsCategory {
-  return (
-    value === "umum" ||
-    value === "teknologi" ||
-    value === "manufaktur" ||
-    value === "saham"
-  );
+  return value !== null && Object.prototype.hasOwnProperty.call(NEWS_CATEGORY_META, value);
 }
 
 export function isValidNewsRegion(value: string | null): value is NewsRegion {

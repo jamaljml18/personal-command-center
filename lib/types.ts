@@ -53,7 +53,7 @@ export interface ActivitiesResponse {
   summary: ActivitySummary;
 }
 
-export type NewsCategory = "umum" | "teknologi" | "manufaktur" | "saham";
+export type NewsCategory = "umum" | "riset" | "teknologi" | "bigtech" | "manufaktur" | "saham";
 
 export type NewsRegion = "semua" | "timur_tengah" | "china" | "amerika" | "eropa";
 

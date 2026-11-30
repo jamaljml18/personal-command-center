@@ -1,9 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertCircle,
   Cpu,
+  Check,
+  GraduationCap,
   ExternalLink,
   Factory,
   Globe2,
@@ -15,7 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { formatRelativeTime } from "@/lib/format";
-import { NEWS_CATEGORY_META, UMUM_REGION_META } from "@/lib/rss-sources";
+import { NEWS_CATEGORY_META, RSS_SOURCES, UMUM_REGION_META } from "@/lib/rss-sources";
 import type {
   NewsCategory,
   NewsItem,
@@ -26,13 +28,15 @@ import type {
 
 const CATEGORY_TABS: {
   id: NewsCategory;
-  label: string;
+  caption: string;
   icon: typeof Globe2;
 }[] = [
-  { id: "umum", label: NEWS_CATEGORY_META.umum.label, icon: Globe2 },
-  { id: "teknologi", label: NEWS_CATEGORY_META.teknologi.label, icon: Cpu },
-  { id: "manufaktur", label: NEWS_CATEGORY_META.manufaktur.label, icon: Factory },
-  { id: "saham", label: NEWS_CATEGORY_META.saham.label, icon: TrendingUp },
+  { id: "umum", caption: "Dunia & geopolitik", icon: Globe2 },
+  { id: "riset", caption: "Kampus & penemuan", icon: GraduationCap },
+  { id: "teknologi", caption: "Produk & engineering", icon: Cpu },
+  { id: "bigtech", caption: "AI & perusahaan", icon: Sparkles },
+  { id: "manufaktur", caption: "Pabrik & rantai pasok", icon: Factory },
+  { id: "saham", caption: "Pasar & investasi", icon: TrendingUp },
 ];
 
 const REGION_CHIPS: NewsRegion[] = [
@@ -66,12 +70,15 @@ export default function NewsRadarModule() {
       ? `${category}:${region}:${selectedSource}`
       : `${category}:${selectedSource}`;
 
+  const newsRequestId = useRef(0);
+
   const fetchNews = useCallback(
     async (
       targetCategory: NewsCategory,
       targetRegion: NewsRegion,
       targetSource: string
     ) => {
+      const requestId = ++newsRequestId.current;
       setLoadingNews(true);
       setNewsError(null);
       setSummaryError(null);
@@ -90,16 +97,18 @@ export default function NewsRadarModule() {
           throw new Error(json.error || "Gagal memuat berita RSS.");
         }
 
+        if (requestId !== newsRequestId.current) return;
         setItems(json.items);
         if (targetSource === "Semua") {
           setAvailableSources(json.sourcesUsed);
           setFailedSources(json.failedSources);
         }
       } catch (err) {
+        if (requestId !== newsRequestId.current) return;
         setNewsError(err instanceof Error ? err.message : "Gagal memuat berita RSS.");
         setItems([]);
       } finally {
-        setLoadingNews(false);
+        if (requestId === newsRequestId.current) setLoadingNews(false);
       }
     },
     []
@@ -107,14 +116,27 @@ export default function NewsRadarModule() {
 
   useEffect(() => {
     fetchNews(category, region, selectedSource);
+    return () => { newsRequestId.current += 1; };
   }, [category, region, selectedSource, fetchNews]);
 
   const handleSelectCategory = (nextCategory: NewsCategory) => {
+    if (nextCategory === category) return;
+    newsRequestId.current += 1;
+    setItems([]);
+    setAvailableSources([]);
+    setFailedSources([]);
+    setLoadingNews(true);
     setCategory(nextCategory);
     setSelectedSource("Semua");
   };
 
   const handleSelectRegion = (nextRegion: NewsRegion) => {
+    if (nextRegion === region) return;
+    newsRequestId.current += 1;
+    setItems([]);
+    setAvailableSources([]);
+    setFailedSources([]);
+    setLoadingNews(true);
     setRegion(nextRegion);
     setSelectedSource("Semua");
   };
@@ -162,9 +184,9 @@ export default function NewsRadarModule() {
   const activeRegionLabel = UMUM_REGION_META[region].label;
 
   return (
-    <section className="space-y-6">
+    <section className="module-stack space-y-6">
       {/* Header & Ringkas Hari Ini CTA */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="module-heading flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[11px] font-bold tracking-widest text-blue-600/90 uppercase">
@@ -205,33 +227,44 @@ export default function NewsRadarModule() {
         </div>
       </div>
 
-      {/* 4 Uniform Neumorphic Category Tabs */}
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
-        {CATEGORY_TABS.map((tab) => {
-          const Icon = tab.icon;
-          const isActive = category === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => handleSelectCategory(tab.id)}
-              className={`flex h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl px-3 text-xs font-bold transition-all duration-200 sm:px-4 sm:text-sm ${
-                isActive ? "neu-tab-active" : "neu-btn text-slate-700"
-              }`}
-            >
-              <Icon
-                className={`h-4 w-4 shrink-0 transition-transform duration-200 ${
-                  isActive ? "scale-110 text-blue-600" : "text-slate-500"
-                }`}
-              />
-              <span className="truncate">{tab.label}</span>
-              {isActive && (
-                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-blue-500 shadow-[0_0_6px_rgba(59,130,246,0.75)]" />
-              )}
-            </button>
-          );
-        })}
-      </div>
+      {/* Kategori berdasarkan fokus sumber, dengan label yang tetap terbaca. */}
+      <nav aria-label="Kategori berita" className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+          <h3 className="text-sm font-bold text-slate-700">Jelajahi kategori</h3>
+          <span className="text-xs text-slate-500">Pilih fokus berita Anda</span>
+        </div>
+        <div className="grid auto-rows-fr grid-cols-2 gap-3 md:grid-cols-3">
+          {CATEGORY_TABS.map((tab, index) => {
+            const Icon = tab.icon;
+            const isActive = category === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => handleSelectCategory(tab.id)}
+                style={{ animationDelay: `${index * 40}ms` }}
+                className="radar-category animate-card-in group flex min-w-0 flex-col rounded-2xl p-3.5 text-left sm:p-4"
+                data-active={isActive ? "true" : "false"}
+              >
+                <div className="flex w-full items-start justify-between gap-2">
+                  <span className="radar-category-icon flex h-9 w-9 shrink-0 items-center justify-center rounded-xl">
+                    <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
+                  </span>
+                  <span className="flex items-center gap-1.5 pt-1 text-xs font-medium text-slate-500">
+                    {RSS_SOURCES[tab.id].length} sumber
+                    {isActive && <Check aria-hidden="true" className="h-3.5 w-3.5 text-blue-600" />}
+                  </span>
+                </div>
+                <span className="mt-3 text-sm font-bold leading-snug sm:text-base">
+                  {NEWS_CATEGORY_META[tab.id].label}
+                </span>
+                <span className="mt-1 text-xs leading-relaxed text-slate-500">{tab.caption}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
 
       {/* Liquid Glass Filter Dock: Region Filter (Umum) + Interactive Active Source Filter */}
       {(category === "umum" || availableSources.length > 0) && (
@@ -243,7 +276,7 @@ export default function NewsRadarModule() {
                 <MapPin className="h-3.5 w-3.5 text-blue-600" />
                 Filter Wilayah
               </span>
-              <div className="no-scrollbar flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
+              <div className="filter-chip-strip no-scrollbar flex flex-nowrap items-center gap-2 overflow-x-auto sm:flex-wrap sm:overflow-visible">
                 {REGION_CHIPS.map((reg) => {
                   const isActive = region === reg;
                   return (
@@ -289,7 +322,7 @@ export default function NewsRadarModule() {
                 )}
               </div>
 
-              <div className="no-scrollbar flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
+              <div className="filter-chip-strip no-scrollbar flex flex-nowrap items-center gap-2 overflow-x-auto sm:flex-wrap sm:overflow-visible">
                 <button
                   type="button"
                   onClick={() => setSelectedSource("Semua")}

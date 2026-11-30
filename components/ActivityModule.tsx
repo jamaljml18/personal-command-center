@@ -180,9 +180,9 @@ export default function ActivityModule() {
   const isToday = selectedDate === getTodayDateString();
 
   return (
-    <section className="space-y-6 sm:space-y-7">
+    <section className="module-stack space-y-6 sm:space-y-7">
       {/* Header + Date Selector */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="module-heading flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <span className="text-[11px] font-bold tracking-widest text-blue-600/90 uppercase">
             Rutinitas & Fokus
@@ -240,7 +240,7 @@ export default function ActivityModule() {
 
       {/* Daily Progress Overview Card (Liquid Glass + Neumorphic Inset Track) */}
       <div className="liquid-glass liquid-glass-interactive rounded-3xl p-5 sm:p-6">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="module-heading flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <span className="text-xs font-bold tracking-wider text-slate-500 uppercase">
               Progres Harian
@@ -340,7 +340,7 @@ export default function ActivityModule() {
       </form>
 
       {/* Category Filter Chips (Horizontal swipeable on mobile, wrapped on sm+) */}
-      <div className="no-scrollbar flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
+      <div className="filter-chip-strip no-scrollbar flex flex-nowrap items-center gap-2 overflow-x-auto sm:flex-wrap sm:overflow-visible">
         {FILTER_CHIPS.map((chip) => {
           const isActive = activeCategory === chip;
           return (

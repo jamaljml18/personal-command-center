@@ -4,7 +4,7 @@
 
 1. **Pelacak Keuangan Pribadi** — Pencatatan pemasukan, pengeluaran, tabungan, **Saldo Keseluruhan (lintas bulan)**, saldo & rasio tabungan **per bulan (`YYYY-MM`)**, filter cepat riwayat, dan estimasi sisa budget mingguan.
 2. **Daily Activity Tracker** — Manajemen rutinitas & target harian **per tanggal (`YYYY-MM-DD`)** dengan progress bar animatif, filter kategori, durasi, dan checklist *optimistic UI*.
-3. **Radar Tren Dunia** — Agregator berita RSS gratis (tanpa API berita berbayar) across 4 kategori (**Global & Wilayah**, **Riset & Tech**, **Big Tech & Industri**, **Saham**), filter geopolitik per kawasan, *round-robin source balancing*, dan ringkasan AI berbasis **Google Gemini 3.1 Flash-Lite**.
+3. **Radar Tren Dunia** — Agregator berita RSS gratis (tanpa API berita berbayar) dalam 6 kategori (**Global & Wilayah**, **Kampus & Riset**, **Teknologi & Engineering**, **Big Tech & AI**, **Industri & Manufaktur**, **Saham**), filter geopolitik per kawasan, *round-robin source balancing*, dan ringkasan AI berbasis **Google Gemini 3.1 Flash-Lite**.
 
 ---
 
@@ -69,6 +69,7 @@ flowchart LR
 ```
 
 ### Prinsip Keamanan
+
 - **Zero Client Secret Exposure:** `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, dan `APP_ACCESS_PIN` tidak pernah menggunakan prefix `NEXT_PUBLIC_` dan tidak pernah masuk ke bundle browser.
 - **Kunci Akses PIN + Signed HttpOnly Cookie (24 Jam):** Saat `APP_ACCESS_PIN` diset di environment variable, `middleware.ts` otomatis mengunci seluruh halaman dan seluruh endpoint `/api/*`. Pengguna diarahkan ke Lock Screen Liquid Glass (`/unlock`) dan diberi cookie sesi `pcc_session` bertanda tangan HMAC-SHA256 (`HttpOnly`, `Secure`, `SameSite=Lax`) berlaku **1 hari (24 jam)**, serta tombol **Kunci (`Lock`)** di Navbar untuk logout kapan saja.
 - **Database Guardrail (RLS):** Row Level Security diaktifkan pada semua tabel tanpa policy anon/publik. Akses baca/tulis hanya valid melalui `getSupabaseAdmin()` di sisi server (`lib/supabase.ts` juga memiliki proteksi runtime jika terpanggil di client).
@@ -77,29 +78,24 @@ flowchart LR
 
 ## 2. Sistem Desain & Animasi
 
-Seluruh token visual didefinisikan di `app/globals.css` menggunakan **Tailwind CSS** tanpa library UI berat:
+Gaya visual menggunakan **Liquid Glass + Soft Light Neumorphism**, Tailwind CSS, dan CSS native tanpa tambahan library animasi. Aturan tampilan berada di `app/globals.css`; latar dan sorotan interaktif dikelola oleh `components/GlassAtmosphere.tsx`.
 
-- **Kanvas & Luminous Ambient Orbs:** Latar belakang gradien off-white/ice-gray (`#f2f6fc` → `#dde6f3`) dengan tekstur dot-grid ultra-halus dan 3 ambient pastel orbs (`ambient-orb-blue`, `ambient-orb-indigo`, `ambient-orb-teal`) yang melayang lembut (`orbFloat` / `orbFloatReverse` 20–26 detik) sebagai sumber bias cahaya di belakang lapisan Liquid Glass.
-- **Liquid Glass System (Optical Refraction):**
-  - `.liquid-glass`, `.liquid-glass-interactive`, `.liquid-glass-nav`, `.liquid-glass-ai`: menerapkan `backdrop-filter: blur(26px–28px) saturate(195%–210%) brightness(1.03)`, *multi-layered inset specular rim* (pantulan putih terang di tepi atas-kiri dan bias lembut di tepi bawah), serta lapisan kilau kaca diagonal (`::before`) yang menguat halus saat di-hover.
-  - Digunakan pada **Floating Pill Navbar**, 3 kartu ringkasan & daftar riwayat Keuangan, kartu progres & checklist Daily Activity, **Filter Dock**, kotak **AI Summary**, dan seluruh kartu artikel Radar Tren.
-- **Soft Light Neumorphism (Elemen Tactile):**
-  - `.neu-card`, `.neu-card-sm`, `.neu-btn`, `.neu-btn-primary`: permukaan raised ber-gradien lembut dengan dual-shadow dan efek tekan `scale(0.98)` untuk form quick-add, tombol aksi, dan tab.
-  - `.neu-inset`, `.neu-input`, `.neu-tab-active`: efek cekung (*inset*) untuk input, track progress bar, dan status tab/chip aktif.
-- **Tata Letak Kartu Rapi & Responsif (*Mobile-First*):**
-  - **Radar Tren:** Grid simetris `auto-rows-fr` (**1 kolom** di mobile, **2 kolom** di tablet, **3 kolom** di desktop `xl`), setiap kartu memiliki tinggi seragam (`h-full min-h-[216px]`), judul ber-ritme konsisten (`min-h-[2.75rem]`), dan footer selalu rata di tepi bawah.
-  - **Keuangan:** 4 kartu metrik Liquid Glass rata tinggi (`auto-rows-fr`, adaptif **1 / 2×2 / 4 kolom** untuk Saldo Keseluruhan, Saldo Bulan Ini, Pengeluaran Bulan Ini, dan Rasio Tabungan), serta kartu **Catat Transaksi Cepat** & **Riwayat Transaksi** sejajar sempurna tingginya di desktop (`lg:h-[516px]`) dengan scrollbar tipis transparan (`.custom-scrollbar`) sementara tetap mengalir natural di HP.
-  - **Daily Activity:** Daftar checklist *compact scrollable* di desktop (`lg:max-h-[500px]`) dan natural di HP.
-  - **Filter Chips Mobile:** Filter Wilayah, Filter Sumber Aktif, dan Filter Kategori Aktivitas menggunakan strip *horizontal swipe* bersih (`.no-scrollbar`) di mobile agar tidak memenuhi layar, lalu otomatis *wrap* rapi di layar `sm+`.
-- **Micro-Animations:**
-  - `animate-view-enter` (transisi pindah tab), `animate-card-in` (*staggered entrance*), `shimmer-skeleton` (kilau loading), `progress-sheen` (kilau progress bar), dan `animate-check-pop` (*spring pop* checkbox).
-  - Mendukung `@media (prefers-reduced-motion: reduce)` untuk aksesibilitas.
+- **Latar dan atmosfer:** gradien biru pucat (`#f3f6fc` → `#e1eaf5`), tiga ambient orbs biru/indigo/teal yang bergerak perlahan, serta garis halo transparan. Komponen atmosfer digunakan bersama oleh dashboard dan halaman PIN.
+- **Liquid glass:** panel transparan dengan blur, saturasi, pantulan diagonal, tepi cahaya, dan bayangan berlapis. Kelas utamanya adalah `.liquid-glass`, `.liquid-glass-interactive`, `.liquid-glass-nav`, dan `.liquid-glass-ai`.
+- **Sorotan mengikuti kursor:** kartu `.liquid-glass-interactive` memiliki pantulan radial yang mengikuti posisi pointer melalui `requestAnimationFrame` dan variabel `--glass-x` / `--glass-y`. Efek pointer berjalan pada perangkat dengan kemampuan hover dan pointer presisi, serta dinonaktifkan saat reduced motion aktif.
+- **Neumorphism:** `.neu-card`, `.neu-card-sm`, `.neu-btn`, dan `.neu-btn-primary` memberi kedalaman pada formulir serta tombol. `.neu-inset`, `.neu-input`, dan `.neu-tab-active` membentuk permukaan cekung untuk input, track, dan pilihan aktif. Tombol utama memiliki kilau saat hover dan umpan balik saat ditekan.
+- **Kategori Radar Tren:** enam kartu dalam grid dua kolom di ponsel dan tiga kolom pada layar menengah ke atas. Setiap kartu menampilkan ikon, judul tanpa pemotongan, fokus liputan, serta jumlah sumber yang dikonfigurasi. Kategori aktif ditandai warna biru, tanda centang, dan garis gradien; pilihan dibaca melalui `aria-pressed`.
+- **Navigasi:** navbar kaca menempel saat scroll, dengan indikator aktif `.nav-indicator` yang bergeser selama 540 ms. Tata letak bertumpuk pada ponsel/tablet dan sejajar pada layar `lg+`.
+- **Animasi:** perpindahan modul memakai `animate-view-enter` (480 ms), kartu memakai `animate-card-in` (600 ms), dan `.module-stack` memberi animasi masuk bertahap (620 ms). Kurva `--ease-fluid` menyelaraskan perlambatan gerak, sementara navbar muncul lembut dan ikon kategori merespons pilihan dengan gerakan singkat. Ambient orbs bergerak dalam 32/38/42 detik; kilau progress memiliki jeda dalam siklus 7 detik. Loading, progress, dan checklist menggunakan `shimmer-skeleton`, `progress-sheen`, serta `animate-check-pop`.
+- **Responsif:** Radar Tren menggunakan grid 1/2/3 kolom. Empat kartu metrik Keuangan memakai 1/2/4 kolom; formulir dan riwayat sejajar pada desktop. Filter sumber, wilayah, dan aktivitas bisa digeser horizontal pada ponsel dan membungkus pada layar lebih lebar.
+- **Aksesibilitas:** mendukung `prefers-reduced-motion`, indikator fokus keyboard, tautan **Langsung ke konten**, dan status navigasi `aria-current`. Efek hover mengangkat kartu dinonaktifkan pada perangkat tanpa hover. Browser tanpa `backdrop-filter` mendapat latar panel solid.
 
 ---
 
 ## 3. Alur Interaksi Data
 
 ### A. Modul 1 — Pelacak Keuangan Pribadi (`/api/transactions`)
+
 - **Cakupan Waktu:** Kombinasi **Keseluruhan (all-time)** + **Per Bulan (`YYYY-MM`)**. Server menjalankan query transaksi bulan berjalan dan query total lintas semua bulan secara paralel (`Promise.all`).
 - **Perhitungan Server-Side:**
   - `overallBalance` & `overallSaving`: sisa saldo dan total tabungan keseluruhan lintas semua bulan.
@@ -109,28 +105,95 @@ Seluruh token visual didefinisikan di `app/globals.css` menggunakan **Tailwind C
 - **Mutasi & Filter:** `POST /api/transactions` memvalidasi tipe (`income | expense | saving`), kategori, dan nominal bulat positif; `DELETE /api/transactions/[id]` menghapus item secara optimistic lalu menyinkronkan ulang ringkasan. UI dilengkapi filter cepat (`Semua`, `Keluar`, `Masuk`, `Tabung`).
 
 ### B. Modul 2 — Daily Activity Tracker (`/api/activities`)
+
 - **Cakupan Waktu:** **Per hari (`YYYY-MM-DD`)** dengan navigasi *Hari Sebelumnya / Hari Ini / Hari Berikutnya* dan *date picker*.
 - **Optimistic UI + Rollback:** Saat checkbox dicentang (`todo` ↔ `done`), status diubah (`todo → in_progress → done`), atau item dihapus, tampilan & progress bar langsung diperbarui seketika sambil mengirim `PATCH` / `DELETE` ke Supabase. Jika request gagal, state otomatis kembali ke kondisi sebelumnya.
 - **Ringkasan Harian:** Menghitung `total`, `doneCount`, `completionPercent`, dan `totalDurationMinutes`.
 
 ### C. Modul 3 — Radar Tren Dunia (`/api/news` & `/api/news/summarize`)
-- **Fetching Paralel & Fallback:** `GET /api/news?category=...&region=...&source=...` mengambil RSS feed secara paralel menggunakan `Promise.allSettled` (timeout 8 detik per sumber). Jika salah satu sumber gagal/timeout, sumber lain tetap tampil normal dengan informasi *graceful fallback*.
-- **Round-Robin vs. Filter Sumber Aktif (*Deep View*):**
-  - Saat mode **Semua Sumber**, server melakukan *round-robin interleaving* (hingga **12 top berita** untuk kategori ≥ 8 sumber, atau **10 top berita** untuk kategori lain) agar semua kampus, brand Big Tech, dan media tampil merata.
-  - Saat user mengklik salah satu chip di **Filter Sumber Aktif** (misalnya `MIT News`, `NVIDIA`, `OpenAI`, `Al Jazeera`), server memuat langsung hingga **10 berita terbaru khusus dari sumber tersebut** tanpa menghilangkan daftar chip sumber lain di Glassmorphic Filter Dock.
-- **Caching & Pembaruan Otomatis:** Respon `/api/news` di-cache oleh Next.js/Vercel selama **1800 detik (30 menit)** (`revalidate = 1800`, `s-maxage=1800`), sehingga berita otomatis segar mengikuti pembaruan sumber aslinya setiap 30 menit.
-- **AI Summarizer (Gemini 3.1 Flash-Lite + Fallback):** Tombol **"Ringkas Hari Ini"** mengirim headline yang sedang tampil (hingga 12 berita) ke `POST /api/news/summarize`. Server memanggil `@google/genai` menggunakan **`gemini-3.1-flash-lite`** (~1–2 detik, `responseMimeType: "application/json"`, `maxOutputTokens: 512`) dengan otomatis fallback ke **`gemini-3.5-flash-lite`** jika server sedang padat (`503`), untuk menghasilkan **3–5 poin ringkasan Bahasa Indonesia yang padat dan objektif**. Hasilnya di-cache di memori UI per kunci `category:region:source` agar ringkasan AI selalu spesifik sesuai filter aktif.
+
+- **Pengambilan paralel:** server mengambil feed dengan `Promise.allSettled` dan timeout 8 detik per sumber. Sumber yang gagal diakses, gagal diparsing, atau tidak menghasilkan artikel valid masuk ke `failedSources`; sumber lainnya tetap ditampilkan.
+- **Mode Semua Sumber:** server mengambil hingga 2 artikel per sumber untuk kategori dengan ≥ 8 sumber, 3 artikel untuk 4–7 sumber, dan 6 artikel untuk kategori yang lebih kecil. Artikel digabung secara round-robin, judul duplikat dibuang, lalu hasil diurutkan berdasarkan tanggal publikasi terbaru.
+- **Batas gabungan:** kategori dengan ≥ 8 sumber memakai `Math.max(12, sources.length)`; kategori lain dibatasi 10 artikel. Konfigurasi saat ini membatasi **Kampus & Riset hingga 17 artikel**, **Teknologi & Engineering serta Industri & Manufaktur hingga 12 artikel**, dan kategori lainnya hingga 10 artikel. Jumlah aktual dapat lebih sedikit jika ada sumber gagal, feed kosong, atau judul duplikat.
+- **Perpindahan kategori:** respons pemuatan lama diabaikan ketika pengguna berganti pilihan, dan daftar sumber dikosongkan saat berpindah kategori/wilayah agar chip sebelumnya tidak tertinggal.
+- **Filter sumber:** memilih satu chip mengambil hingga **10 artikel** dari sumber tersebut. Saat hasil terfilter dimuat, UI mempertahankan daftar chip sumber dari pemuatan mode Semua Sumber.
+- **Cache:** pengambilan feed memakai `revalidate: 1800`. Respons API juga mengirim `s-maxage=1800, stale-while-revalidate=300`. Pembaruan berlangsung ketika ada permintaan dan cache direvalidasi; tidak ada jadwal polling otomatis di browser. Tombol refresh memuat API kembali, tetapi tidak memaksa penghapusan cache server/CDN.
+- **Ringkasan AI:** UI mengirim headline yang sedang tampil; server hanya memproses **12 headline pertama**, termasuk saat mode gabungan Kampus & Riset berisi 17 artikel. Model utama `gemini-3.1-flash-lite` memiliki fallback `gemini-3.5-flash-lite` untuk kondisi error yang ditangani kode, termasuk `503`, `UNAVAILABLE`, dan `404`. Output berupa JSON berisi **3–5 poin Bahasa Indonesia**, dengan `maxOutputTokens: 512`. Hasil disimpan di memori UI menurut kategori, wilayah, dan sumber selama komponen tetap terpasang. Waktu respons bergantung pada layanan Gemini.
 
 ---
 
 ## 4. Daftar Sumber Berita Radar Tren
 
-| Tab UI | Key API (`category`) | Cakupan & Sumber RSS Aktif |
-| :--- | :--- | :--- |
-| **Global & Wilayah** | `umum` + `region` | **Semua Wilayah:** BBC World, Antara News, Kompas<br>**Timur Tengah (`timur_tengah`):** BBC Middle East, Al Jazeera, Google News Timur Tengah<br>**China (`china`):** SCMP China, BBC Asia, Google News China<br>**Amerika (`amerika`):** BBC US & Canada, NPR News, Google News Amerika<br>**Eropa (`eropa`):** BBC Europe, Euronews, Google News Eropa |
-| **Riset & Tech** | `teknologi` | **Kampus Dunia & Indonesia:** MIT News, MIT Tech Review, Stanford News, Oxford News, NUS News, UI, ITB, UGM<br>**Media Tech:** Hacker News, TechCrunch, The Verge, Ars Technica |
-| **Big Tech & Industri** | `manufaktur` | **Big Tech & AI:** NVIDIA, Apple, Google, OpenAI, Anthropic, Xiaomi, OPPO<br>**Industri & Otomasi:** Manufacturing Dive, Supply Chain Dive, The Robot Report, IIoT World |
-| **Saham** | `saham` | Yahoo Finance, CNBC Markets |
+Konfigurasi sumber, URL feed, nama chip, dan metadata kategori berada di `lib/rss-sources.ts`. Jumlah berikut adalah sumber yang dikonfigurasi; sumber yang berhasil dimuat dikembalikan melalui `sourcesUsed`.
+
+| Kategori | Key API | Jumlah sumber | Batas mode Semua Sumber |
+| :--- | :--- | ---: | ---: |
+| Global & Wilayah | `umum` | 3 per wilayah | 10 artikel |
+| Kampus & Riset | `riset` | 17 | 17 artikel |
+| Teknologi & Engineering | `teknologi` | 8 | 12 artikel |
+| Big Tech & AI | `bigtech` | 7 | 10 artikel |
+| Industri & Manufaktur | `manufaktur` | 8 | 12 artikel |
+| Saham | `saham` | 2 | 10 artikel |
+
+### Global & Wilayah
+
+| Wilayah (`region`) | Sumber |
+| :--- | :--- |
+| `semua` | BBC World, Antara News, Kompas |
+| `timur_tengah` | BBC Middle East, Al Jazeera, Google News Timur Tengah |
+| `china` | SCMP China, BBC Asia, Google News China |
+| `amerika` | BBC US & Canada, NPR News, Google News Amerika |
+| `eropa` | BBC Europe, Euronews, Google News Eropa |
+
+**Kompas** menggunakan Google News dengan filter `site:kompas.com` dan rentang 7 hari terakhir. Penggantian ini dilakukan karena endpoint RSS sebelumnya mengembalikan HTTP 403 saat pengujian. Artikel dari feed perantara dapat menggunakan tautan Google News yang mengarah ke penerbit.
+
+### Kampus & Riset — 17 kampus
+
+| Kampus | Nama pada filter |
+| :--- | :--- |
+| Massachusetts Institute of Technology | MIT News |
+| Stanford University | Stanford News |
+| University of Oxford | Oxford News |
+| National University of Singapore | NUS News |
+| Universitas Indonesia | UI |
+| Institut Teknologi Bandung | ITB |
+| Universitas Gadjah Mada | UGM |
+| California Institute of Technology | Caltech |
+| Olin College of Engineering | Olin College of Engineering |
+| Carnegie Mellon University | Carnegie Mellon University |
+| Georgia Institute of Technology | Georgia Tech |
+| ETH Zurich | ETH Zurich |
+| KAIST | KAIST |
+| Tsinghua University | Tsinghua University |
+| Nanyang Technological University | NTU Singapore |
+| Institut Teknologi Sepuluh Nopember | ITS |
+| Institute of Science Tokyo | Institute of Science Tokyo |
+
+Sepuluh kampus tambahan, dari Caltech sampai Institute of Science Tokyo pada tabel, menggunakan Google News dengan filter domain resmi dan rentang **30 hari terakhir**. Stanford, Oxford, NUS, UI, ITB, dan UGM juga menggunakan kueri Google News sesuai konfigurasi; MIT News menggunakan RSS langsung bertopik AI.
+
+### Teknologi & Engineering — 8 media
+
+MIT Tech Review, Hacker News, Ars Technica, IEEE Spectrum, Techmeme, TechCrunch, The Verge, dan CNBC Technology. Seluruhnya menggunakan feed langsung, dengan fokus liputan produk, software, engineering, dan analisis teknologi.
+
+### Big Tech & AI — 7 perusahaan
+
+NVIDIA, Apple, Google, OpenAI, Anthropic, Xiaomi, dan OPPO. Feed menggunakan pencarian Google News bertopik per perusahaan dengan rentang **14 hari terakhir**, termasuk AI, chip, perangkat, dan strategi perusahaan.
+
+### Industri & Manufaktur — 8 sumber
+
+| Kelompok | Sumber |
+| :--- | :--- |
+| Industri global | Manufacturing Dive, IndustryWeek, Manufacturing Digital |
+| Rantai pasok, otomasi & robotika | Supply Chain Dive, The Robot Report, IIoT World |
+| Manufaktur Indonesia | Bisnis.com Manufaktur, CNBC Indonesia |
+
+IndustryWeek dan Manufacturing Digital memakai pencarian Google News dengan filter domain penerbit dan rentang **30 hari terakhir**. Bisnis.com memakai domain `ekonomi.bisnis.com` dan kata kunci manufaktur/industri/pabrik; CNBC Indonesia memakai domain `cnbcindonesia.com` dengan tambahan kata kunci PMI, keduanya dalam 30 hari terakhir. Sumber industri lainnya menggunakan feed langsung.
+
+Seluruh **40 sumber unik** dari dua kategori sebelumnya dipertahankan dalam empat kategori fokus di atas. Setiap sumber memiliki satu kategori utama; media yang sebelumnya muncul di dua tab kini terkumpul di Teknologi & Engineering.
+
+### Saham
+
+Yahoo Finance dan CNBC Markets menggunakan feed langsung.
 
 ---
 
@@ -200,11 +263,12 @@ jamal_app/
 │           ├── route.ts                # GET agregator RSS (filter region, round-robin, cache 1800s)
 │           └── summarize/route.ts      # POST ringkasan berita via Gemini 3.1 Flash-Lite
 └── components/
-    ├── CommandCenter.tsx               # Shell utama, ambient radial orbs, & view switcher
-    ├── Navbar.tsx                      # Sticky frosted glass navbar (3 view)
+    ├── CommandCenter.tsx               # Shell dashboard, skip link, & view switcher
+    ├── GlassAtmosphere.tsx             # Ambient orbs, halo, & sorotan kartu mengikuti pointer
+    ├── Navbar.tsx                      # Navbar kaca responsif, indikator geser, & tombol kunci
     ├── FinanceModule.tsx               # UI Pelacak Keuangan (glass cards, neu form, riwayat)
     ├── ActivityModule.tsx              # UI Daily Activity (date picker, progress bar, checklist)
-    └── NewsRadarModule.tsx             # UI Radar Tren (4 tab, filter wilayah, AI box, kartu berita)
+    └── NewsRadarModule.tsx             # UI Radar Tren (6 kategori, filter wilayah/sumber, AI box, kartu berita)
 ```
 
 ---
@@ -222,7 +286,7 @@ jamal_app/
 | `POST` | `/api/activities` | `{ title, category, activity_date?, duration_minutes?, status?, note? }` | `201 { activity }` |
 | `PATCH` | `/api/activities/[id]` | `{ status?, duration_minutes?, note?, title?, category? }` | `{ activity }` |
 | `DELETE` | `/api/activities/[id]` | Path param UUID | `{ deleted: true, id }` |
-| `GET` | `/api/news` | `?category=umum\|teknologi\|manufaktur\|saham`, `?region=semua\|timur_tengah\|china\|amerika\|eropa`, `&source=<Nama Sumber>` | `{ category, region?, activeSource?, fetchedAt, items, sourcesUsed, failedSources }` |
+| `GET` | `/api/news` | `?category=umum\|riset\|teknologi\|bigtech\|manufaktur\|saham`, `?region=semua\|timur_tengah\|china\|amerika\|eropa`, `&source=<Nama Sumber>` | `{ category, region?, activeSource?, fetchedAt, items, sourcesUsed, failedSources }` |
 | `POST` | `/api/news/summarize` | `{ category, items: [{ title, source?, snippet? }] }` | `{ category, summary: string[], generatedAt }` |
 
 ---
@@ -231,13 +295,17 @@ jamal_app/
 
 - **Menambah/Mengubah Sumber RSS atau Nama Tab:** Edit `RSS_SOURCES`, `UMUM_REGION_SOURCES`, dan `NEWS_CATEGORY_META` di `lib/rss-sources.ts`.
 - **Menambah Kategori Transaksi atau Aktivitas:** Edit konstanta `TRANSACTION_CATEGORIES` dan `ACTIVITY_CATEGORIES` di `lib/types.ts`.
-- **Menyesuaikan Gaya Visual / Kecepatan Animasi:** Edit utility class `.liquid-glass*`, `.neu-*`, dan `@keyframes` di `app/globals.css`.
+- **Menyesuaikan Gaya Visual / Kecepatan Animasi:** Edit `.liquid-glass*`, `.neu-*`, `.nav-indicator`, `.module-stack`, dan `@keyframes` di `app/globals.css`.
+- **Mengubah Atmosfer & Sorotan Pointer:** Edit `components/GlassAtmosphere.tsx`; warna, ukuran halo, dan pantulannya diatur di `app/globals.css`.
+- **Mengubah Batas Berita:** Edit `perSourceLimit` dan `maxItems` di `app/api/news/route.ts`. Batas ringkasan AI diatur terpisah oleh `.slice(0, 12)` di `app/api/news/summarize/route.ts`.
+- **Menggunakan Filter Sumber lewat API:** Nilai `source` harus sesuai nama pada konfigurasi, misalnya `/api/news?category=teknologi&source=IEEE%20Spectrum`. Pencocokan tidak membedakan huruf besar/kecil; nama yang tidak cocok kembali ke mode semua sumber.
 
 ---
 
 ## 9. Menjalankan Lokal & Deploy ke Vercel
 
 ### Menjalankan Lokal
+
 1. **Install dependency:**
    ```bash
    npm install
@@ -264,6 +332,7 @@ jamal_app/
    ```
 
 ### Deploy ke Vercel
+
 1. Push repositori ke GitHub / GitLab / Bitbucket.
 2. Import proyek di **Vercel Dashboard** (Framework Preset: **Next.js**).
 3. Tambahkan 4 Environment Variables di **Project Settings → Environment Variables**:
@@ -272,3 +341,14 @@ jamal_app/
    - `GEMINI_API_KEY`
    - `APP_ACCESS_PIN` *(PIN/passcode rahasia Anda untuk mengunci aplikasi & API; sesi aktif 24 jam)*
 4. Klik **Deploy**.
+
+### Kendala yang Sering Ditemui
+
+| Gejala | Penanganan |
+| :--- | :--- |
+| `Fallback aktif — tidak terjangkau sementara` | Periksa URL feed, status HTTP, timeout, dan apakah feed berisi artikel valid. Sumber lain tetap dimuat; fallback bukan jaminan tersedia feed pengganti untuk setiap penerbit. |
+| Berita atau pesan fallback belum berubah setelah refresh | API/feed memiliki cache 30 menit, dengan stale-while-revalidate 5 menit pada respons CDN. Refresh UI tidak memaksa cache kedaluwarsa. |
+| Kampus atau media belum muncul di chip sumber | Chip mode Semua Sumber berasal dari `sourcesUsed`. Feed yang gagal atau kosong tidak masuk daftar tersebut; periksa juga kategori dan wilayah yang dipilih. |
+| Ringkasan tidak mencakup seluruh daftar gabungan | Server membatasi input ke 12 headline pertama. Pilih satu sumber untuk meringkas hingga 10 artikelnya. |
+| PowerShell memblokir `npm.ps1` | Gunakan `npm.cmd install`, `npm.cmd run dev`, `npm.cmd run typecheck`, atau `npm.cmd run build`. |
+| Build gagal dengan `EPERM` pada `.next/trace` | Hentikan server development proyek ini sebelum menjalankan build, lalu coba kembali agar proses tidak memakai output `.next` bersamaan. |

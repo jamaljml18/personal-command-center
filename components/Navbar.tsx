@@ -39,11 +39,11 @@ export default function Navbar({ activeView, onChangeView }: NavbarProps) {
 
   return (
     <header className="sticky top-2.5 z-40 w-full px-3 sm:top-3 sm:px-6">
-      <div className="liquid-glass-nav mx-auto flex max-w-6xl flex-col gap-3 rounded-3xl px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+      <div className="liquid-glass-nav animate-nav-enter mx-auto flex max-w-6xl flex-col gap-3 rounded-3xl px-4 py-3 lg:flex-row lg:items-center lg:justify-between sm:px-5">
         {/* Brand + Mobile Lock Button */}
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="neu-card-sm group relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-blue-600 transition-transform duration-300 hover:scale-105">
+            <div className="neu-card-sm brand-emblem group relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-blue-600 transition-transform duration-300 hover:scale-105">
               <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-blue-500/15 to-indigo-500/15 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
               <Command className="relative h-5 w-5" />
             </div>
@@ -74,8 +74,9 @@ export default function Navbar({ activeView, onChangeView }: NavbarProps) {
         <div className="flex items-center gap-2.5">
           <nav
             aria-label="Navigasi utama"
-            className="neu-inset grid flex-1 grid-cols-3 gap-1.5 rounded-2xl p-1.5 sm:flex sm:flex-none sm:shrink-0 sm:items-center"
+            className="nav-track neu-inset grid flex-1 grid-cols-3 gap-1.5 rounded-2xl p-1.5 lg:w-[350px] lg:flex-none"
           >
+            <span aria-hidden="true" className="nav-indicator" style={{ transform: `translateX(calc(${NAV_ITEMS.findIndex((item) => item.id === activeView)} * (100% + 6px)))` }} />
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const isActive = activeView === item.id;
@@ -84,9 +85,10 @@ export default function Navbar({ activeView, onChangeView }: NavbarProps) {
                   key={item.id}
                   type="button"
                   onClick={() => onChangeView(item.id)}
-                  className={`relative flex cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-all duration-200 sm:gap-2 sm:px-4 sm:text-sm ${
+                  aria-current={isActive ? "page" : undefined}
+                  className={`relative flex cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-all duration-200 sm:gap-2 sm:px-3 sm:text-sm ${
                     isActive
-                      ? "neu-card-sm text-blue-700"
+                      ? "text-blue-700"
                       : "text-slate-600 hover:text-slate-800"
                   }`}
                 >
@@ -95,8 +97,7 @@ export default function Navbar({ activeView, onChangeView }: NavbarProps) {
                       isActive ? "scale-105 text-blue-600" : "text-slate-500"
                     }`}
                   />
-                  <span className="hidden sm:inline">{item.label}</span>
-                  <span className="truncate sm:hidden">{item.shortLabel}</span>
+                  <span className="truncate">{item.shortLabel}</span>
                 </button>
               );
             })}

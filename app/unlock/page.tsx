@@ -1,5 +1,6 @@
 "use client";
 
+import GlassAtmosphere from "@/components/GlassAtmosphere";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Command, Eye, EyeOff, Lock, ShieldCheck, Unlock } from "lucide-react";
@@ -40,20 +41,12 @@ export default function UnlockPage() {
 
   return (
     <div className="command-canvas flex min-h-screen items-center justify-center px-4 py-10">
-      {/* Ambient Orbs */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 overflow-hidden"
-      >
-        <div className="ambient-orb-blue absolute -top-24 -left-24 h-96 w-96 rounded-full blur-3xl" />
-        <div className="ambient-orb-indigo absolute top-1/3 -right-24 h-[28rem] w-[28rem] rounded-full blur-3xl" />
-        <div className="ambient-orb-teal absolute -bottom-24 left-1/3 h-80 w-80 rounded-full blur-3xl" />
-      </div>
+      <GlassAtmosphere />
 
       {/* Liquid Glass Lock Card */}
-      <div className="liquid-glass animate-view-enter relative z-10 w-full max-w-md rounded-3xl p-6 sm:p-8">
+      <div className="liquid-glass lock-card animate-view-enter relative z-10 w-full max-w-md rounded-3xl p-6 sm:p-8">
         <div className="flex flex-col items-center text-center">
-          <div className="neu-card-sm flex h-14 w-14 items-center justify-center rounded-2xl text-blue-600">
+          <div className="neu-card-sm brand-emblem flex h-14 w-14 items-center justify-center rounded-2xl text-blue-600">
             <Command className="h-7 w-7" />
           </div>
 

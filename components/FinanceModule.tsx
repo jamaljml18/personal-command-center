@@ -192,9 +192,9 @@ export default function FinanceModule() {
       : transactions.filter((tx) => tx.type === listFilter);
 
   return (
-    <section className="space-y-6 sm:space-y-7">
+    <section className="module-stack space-y-6 sm:space-y-7">
       {/* Header & Month Picker */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div className="module-heading flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <span className="text-[11px] font-bold tracking-widest text-blue-600/90 uppercase">
             Ringkasan Bulanan
@@ -484,7 +484,7 @@ export default function FinanceModule() {
               </p>
             </div>
 
-            <div className="no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5 sm:overflow-visible sm:pb-0">
+            <div className="filter-chip-strip no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto sm:overflow-visible">
               {(
                 [
                   { id: "all", label: "Semua" },
