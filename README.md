@@ -1,6 +1,6 @@
 # Personal Command Center
 
-**Personal Command Center** adalah aplikasi web produktivitas pribadi berbasis **Next.js (App Router) + TypeScript** yang dirancang untuk di-deploy langsung ke **Vercel**. Aplikasi ini menyatukan tiga modul inti dalam satu antarmuka responsif berdesain **Hybrid Liquid Glass + Soft Light Neumorphism** lengkap dengan susunan kartu simetris dan *micro-animations* halus:
+**Personal Command Center** adalah aplikasi web produktivitas pribadi berbasis **Next.js (App Router) + TypeScript** yang dirancang untuk di-deploy langsung ke **Vercel**. Aplikasi ini menyatukan tiga modul inti dalam satu antarmuka responsif berdesain **Hybrid Liquid Glass + Soft Light Neumorphism** dengan kartu responsif, bayangan pill yang mengikuti bentuk rounded, dan animasi bertahap yang lembut:
 
 1. **Pelacak Keuangan Pribadi** — Pencatatan pemasukan, pengeluaran, tabungan, **Saldo Keseluruhan (lintas bulan)**, saldo & rasio tabungan **per bulan (`YYYY-MM`)**, filter cepat riwayat, dan estimasi sisa budget mingguan.
 2. **Daily Activity Tracker** — Manajemen rutinitas & target harian **per tanggal (`YYYY-MM-DD`)** dengan progress bar animatif, filter kategori, durasi, dan checklist *optimistic UI*.
@@ -86,9 +86,35 @@ Gaya visual menggunakan **Liquid Glass + Soft Light Neumorphism**, Tailwind CSS,
 - **Neumorphism:** `.neu-card`, `.neu-card-sm`, `.neu-btn`, dan `.neu-btn-primary` memberi kedalaman pada formulir serta tombol. `.neu-inset`, `.neu-input`, dan `.neu-tab-active` membentuk permukaan cekung untuk input, track, dan pilihan aktif. Tombol utama memiliki kilau saat hover dan umpan balik saat ditekan.
 - **Kategori Radar Tren:** enam kartu dalam grid dua kolom di ponsel dan tiga kolom pada layar menengah ke atas. Setiap kartu menampilkan ikon, judul tanpa pemotongan, fokus liputan, serta jumlah sumber yang dikonfigurasi. Kategori aktif ditandai warna biru, tanda centang, dan garis gradien; pilihan dibaca melalui `aria-pressed`.
 - **Navigasi:** navbar kaca menempel saat scroll, dengan indikator aktif `.nav-indicator` yang bergeser selama 540 ms. Tata letak bertumpuk pada ponsel/tablet dan sejajar pada layar `lg+`.
-- **Animasi:** perpindahan modul memakai `animate-view-enter` (480 ms), kartu memakai `animate-card-in` (600 ms), dan `.module-stack` memberi animasi masuk bertahap (620 ms). Kurva `--ease-fluid` menyelaraskan perlambatan gerak, sementara navbar muncul lembut dan ikon kategori merespons pilihan dengan gerakan singkat. Ambient orbs bergerak dalam 32/38/42 detik; kilau progress memiliki jeda dalam siklus 7 detik. Loading, progress, dan checklist menggunakan `shimmer-skeleton`, `progress-sheen`, serta `animate-check-pop`.
+- **Animasi:** menggunakan dua kurva gerak bersama, `--ease-fluid` untuk perlambatan gerakan dan `--ease-gentle` untuk perubahan cahaya/bayangan. Navbar dan kartu muncul bertahap, ikon kategori merespons pilihan dengan gerakan singkat, dan kilau progress diberi jeda agar tampil tenang. Rincian durasi ada pada tabel di bawah.
 - **Responsif:** Radar Tren menggunakan grid 1/2/3 kolom. Empat kartu metrik Keuangan memakai 1/2/4 kolom; formulir dan riwayat sejajar pada desktop. Filter sumber, wilayah, dan aktivitas bisa digeser horizontal pada ponsel dan membungkus pada layar lebih lebar.
 - **Aksesibilitas:** mendukung `prefers-reduced-motion`, indikator fokus keyboard, tautan **Langsung ke konten**, dan status navigasi `aria-current`. Efek hover mengangkat kartu dinonaktifkan pada perangkat tanpa hover. Browser tanpa `backdrop-filter` mendapat latar panel solid.
+
+### Ritme Animasi
+
+| Elemen | Kelas / keyframe | Durasi dan perilaku |
+| :--- | :--- | :--- |
+| Navbar | `.animate-nav-enter` / `navbarArrive` | 700 ms; memudar masuk dengan geser vertikal 6 px dari atas |
+| Pergantian modul | `.animate-view-enter` / `viewEnter` | 480 ms; memudar masuk dengan geser 8 px |
+| Kartu dan item daftar | `.animate-card-in` / `cardIn` | 600 ms; memudar masuk dengan geser 8 px |
+| Kelompok konten | `.module-stack` | 620 ms; empat blok awal setelah heading diberi jeda 48/96/144/192 ms |
+| Enam kartu kategori | `.radar-category.animate-card-in` | Jeda masuk bertambah 40 ms per kartu, dari 0 hingga 200 ms |
+| Ikon kategori aktif | `iconSettle` | 420 ms; skala dan rotasi kecil yang kembali ke posisi semula |
+| Indikator navbar | `.nav-indicator` | 540 ms; bergeser mengikuti pilihan modul |
+| Hover kartu kaca | `.liquid-glass-interactive` | Transisi 420 ms; kartu terangkat 2 px |
+| Tombol | `.neu-btn`, `.neu-btn-primary` | Transisi 280 ms; respons tekan dipercepat menjadi 120 ms |
+| Kilau tombol utama | `.neu-btn-primary::after` | 1000 ms saat hover atau fokus keyboard |
+| Loading | `.shimmer-skeleton` / `shimmerSlide` | Siklus 2 detik selama skeleton ditampilkan |
+| Kilau progress | `.progress-sheen` / `progressGlint` | Siklus 7 detik; diam pada 65% awal siklus sebelum kilau melintas |
+| Ambient orbs | `orbFloat`, `orbFloatReverse` | Siklus biru/indigo/teal 32/38/42 detik dengan gerakan kecil |
+
+Animasi masuk memakai `animation-fill-mode: backwards` agar gaya awal berlaku selama jeda dan tidak menahan transformasi setelah selesai. Efek masuk menggunakan opacity dan translate, sementara kilau memakai transform serta opacity. Dengan `prefers-reduced-motion: reduce`, animasi dan transisi di dalam `.command-canvas` dinonaktifkan, termasuk navbar, ikon, skeleton, dan kilau progress.
+
+### Bayangan Rounded pada Filter
+
+Filter aktivitas, jenis transaksi pada riwayat Keuangan, wilayah, dan sumber berita memakai `.filter-chip-strip`. Wadah scroll memiliki padding vertikal `0.75rem` dan horizontal `0.625rem`, dengan margin negatif yang sepadan agar bayangan dan indikator fokus memiliki ruang tanpa menggeser posisi tombol.
+
+Tombol filter menggunakan radius pill `9999px`. Bayangan luar pada keadaan normal/hover dibuat lebih rapat, sementara keadaan aktif/tertekan menggunakan bayangan inset yang lebih lembut. Pada ponsel, filter tetap bisa digeser horizontal; pembungkusan pada layar lebih lebar mengikuti tata letak masing-masing modul. Saat menyesuaikan styling, pertahankan ruang di dalam scrollport agar bayangan tidak terpotong menjadi tepi lurus.
 
 ---
 
@@ -295,7 +321,10 @@ jamal_app/
 
 - **Menambah/Mengubah Sumber RSS atau Nama Tab:** Edit `RSS_SOURCES`, `UMUM_REGION_SOURCES`, dan `NEWS_CATEGORY_META` di `lib/rss-sources.ts`.
 - **Menambah Kategori Transaksi atau Aktivitas:** Edit konstanta `TRANSACTION_CATEGORIES` dan `ACTIVITY_CATEGORIES` di `lib/types.ts`.
-- **Menyesuaikan Gaya Visual / Kecepatan Animasi:** Edit `.liquid-glass*`, `.neu-*`, `.nav-indicator`, `.module-stack`, dan `@keyframes` di `app/globals.css`.
+- **Menyesuaikan Gaya Visual / Kecepatan Animasi:** Edit `.liquid-glass*`, `.neu-*`, `.nav-indicator`, `.module-stack`, dan `@keyframes` di `app/globals.css`. Gunakan `--ease-fluid` dan `--ease-gentle` untuk menjaga karakter gerakan tetap konsisten.
+- **Mengubah Jeda Masuk Kartu Kategori:** Atur `animationDelay` pada pemetaan `CATEGORY_TABS` di `components/NewsRadarModule.tsx`; jeda saat ini bertambah 40 ms per kartu.
+- **Menyesuaikan Bayangan Filter:** Edit padding/margin `.filter-chip-strip` dan shadow tombol di `app/globals.css`. Wadah ini dipakai bersama oleh filter Aktivitas, Keuangan, dan Radar Tren.
+- **Menambah Kategori Berita:** Selaraskan union `NewsCategory` di `lib/types.ts`, `RSS_SOURCES` dan `NEWS_CATEGORY_META` di `lib/rss-sources.ts`, `CATEGORY_TABS` di `components/NewsRadarModule.tsx`, serta pesan validasi kategori di `app/api/news/route.ts`. Perbarui juga tabel kategori pada README.
 - **Mengubah Atmosfer & Sorotan Pointer:** Edit `components/GlassAtmosphere.tsx`; warna, ukuran halo, dan pantulannya diatur di `app/globals.css`.
 - **Mengubah Batas Berita:** Edit `perSourceLimit` dan `maxItems` di `app/api/news/route.ts`. Batas ringkasan AI diatur terpisah oleh `.slice(0, 12)` di `app/api/news/summarize/route.ts`.
 - **Menggunakan Filter Sumber lewat API:** Nilai `source` harus sesuai nama pada konfigurasi, misalnya `/api/news?category=teknologi&source=IEEE%20Spectrum`. Pencocokan tidak membedakan huruf besar/kecil; nama yang tidak cocok kembali ke mode semua sumber.
@@ -350,5 +379,7 @@ jamal_app/
 | Berita atau pesan fallback belum berubah setelah refresh | API/feed memiliki cache 30 menit, dengan stale-while-revalidate 5 menit pada respons CDN. Refresh UI tidak memaksa cache kedaluwarsa. |
 | Kampus atau media belum muncul di chip sumber | Chip mode Semua Sumber berasal dari `sourcesUsed`. Feed yang gagal atau kosong tidak masuk daftar tersebut; periksa juga kategori dan wilayah yang dipilih. |
 | Ringkasan tidak mencakup seluruh daftar gabungan | Server membatasi input ke 12 headline pertama. Pilih satu sumber untuk meringkas hingga 10 artikelnya. |
+| Bayangan chip terlihat terpotong atau bersudut | Pastikan wadah memakai `.filter-chip-strip` dan padding scrollport tidak ditimpa. Periksa clipping pada elemen induk sebelum mengubah radius tombol. |
+| Animasi tidak bergerak | Periksa pengaturan reduced motion pada perangkat/browser. Saat aktif, animasi dan transisi sengaja dinonaktifkan. |
 | PowerShell memblokir `npm.ps1` | Gunakan `npm.cmd install`, `npm.cmd run dev`, `npm.cmd run typecheck`, atau `npm.cmd run build`. |
 | Build gagal dengan `EPERM` pada `.next/trace` | Hentikan server development proyek ini sebelum menjalankan build, lalu coba kembali agar proses tidak memakai output `.next` bersamaan. |
