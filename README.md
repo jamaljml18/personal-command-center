@@ -173,11 +173,11 @@ Tombol filter menggunakan radius pill `9999px`. Bayangan luar pada keadaan norma
 
 - **Pengambilan paralel:** server mengambil feed dengan `Promise.allSettled` dan timeout 8 detik per sumber. Sumber yang gagal diakses, gagal diparsing, atau tidak menghasilkan artikel valid masuk ke `failedSources`; sumber lainnya tetap ditampilkan.
 - **Mode Semua Sumber:** server mengambil hingga 2 artikel per sumber untuk kategori dengan ≥ 8 sumber, 3 artikel untuk 4–7 sumber, dan 6 artikel untuk kategori yang lebih kecil. Artikel digabung secara round-robin, judul duplikat dibuang, lalu hasil diurutkan berdasarkan tanggal publikasi terbaru.
-- **Batas gabungan:** kategori dengan ≥ 8 sumber memakai `Math.max(12, sources.length)`; kategori lain dibatasi 10 artikel. Konfigurasi saat ini membatasi **Kampus & Riset hingga 17 artikel**, **Teknologi & Engineering serta Industri & Manufaktur hingga 12 artikel**, dan kategori lainnya hingga 10 artikel. Jumlah aktual dapat lebih sedikit jika ada sumber gagal, feed kosong, atau judul duplikat.
+- **Batas gabungan:** kategori dengan ≥ 8 sumber memakai `Math.max(12, sources.length)`; kategori lain dibatasi 10 artikel. Konfigurasi saat ini membatasi **Kampus & Riset hingga 22 artikel**, **Teknologi & Engineering serta Industri & Manufaktur hingga 12 artikel**, dan kategori lainnya hingga 10 artikel. Jumlah aktual dapat lebih sedikit jika ada sumber gagal, feed kosong, atau judul duplikat.
 - **Perpindahan kategori:** respons pemuatan lama diabaikan ketika pengguna berganti pilihan, dan daftar sumber dikosongkan saat berpindah kategori/wilayah agar chip sebelumnya tidak tertinggal.
 - **Filter sumber:** memilih satu chip mengambil hingga **10 artikel** dari sumber tersebut. Saat hasil terfilter dimuat, UI mempertahankan daftar chip sumber dari pemuatan mode Semua Sumber.
 - **Cache:** pengambilan feed memakai `revalidate: 1800`. Respons API juga mengirim `s-maxage=1800, stale-while-revalidate=300`. Pembaruan berlangsung ketika ada permintaan dan cache direvalidasi; tidak ada jadwal polling otomatis di browser. Tombol refresh memuat API kembali, tetapi tidak memaksa penghapusan cache server/CDN.
-- **Ringkasan AI:** UI mengirim headline yang sedang tampil; server hanya memproses **12 headline pertama**, termasuk saat mode gabungan Kampus & Riset berisi 17 artikel. Model utama `gemini-3.1-flash-lite` memiliki fallback `gemini-3.5-flash-lite` untuk kondisi error yang ditangani kode, termasuk `503`, `UNAVAILABLE`, dan `404`. Output berupa JSON berisi **3–5 poin Bahasa Indonesia**, dengan `maxOutputTokens: 512`. Hasil disimpan di memori UI menurut kategori, wilayah, dan sumber selama komponen tetap terpasang. Waktu respons bergantung pada layanan Gemini.
+- **Ringkasan AI:** UI mengirim headline yang sedang tampil; server hanya memproses **12 headline pertama**, termasuk saat mode gabungan Kampus & Riset berisi 22 artikel. Model utama `gemini-3.1-flash-lite` memiliki fallback `gemini-3.5-flash-lite` untuk kondisi error yang ditangani kode, termasuk `503`, `UNAVAILABLE`, dan `404`. Output berupa JSON berisi **3–5 poin Bahasa Indonesia**, dengan `maxOutputTokens: 512`. Hasil disimpan di memori UI menurut kategori, wilayah, dan sumber selama komponen tetap terpasang. Waktu respons bergantung pada layanan Gemini.
 
 ---
 
@@ -188,7 +188,7 @@ Konfigurasi sumber, URL feed, nama chip, dan metadata kategori berada di `lib/rs
 | Kategori | Key API | Jumlah sumber | Batas mode Semua Sumber |
 | :--- | :--- | ---: | ---: |
 | Global & Wilayah | `umum` | 3 per wilayah | 10 artikel |
-| Kampus & Riset | `riset` | 17 | 17 artikel |
+| Kampus & Riset | `riset` | 22 (21 kampus) | 22 artikel |
 | Teknologi & Engineering | `teknologi` | 8 | 12 artikel |
 | Big Tech & AI | `bigtech` | 7 | 10 artikel |
 | Industri & Manufaktur | `manufaktur` | 8 | 12 artikel |
@@ -206,29 +206,40 @@ Konfigurasi sumber, URL feed, nama chip, dan metadata kategori berada di `lib/rs
 
 **Kompas** menggunakan Google News dengan filter `site:kompas.com` dan rentang 7 hari terakhir. Penggantian ini dilakukan karena endpoint RSS sebelumnya mengembalikan HTTP 403 saat pengujian. Artikel dari feed perantara dapat menggunakan tautan Google News yang mengarah ke penerbit.
 
-### Kampus & Riset — 17 kampus
+### Kampus & Riset — 21 kampus, 22 sumber
 
-| Kampus | Nama pada filter |
+Filter mengikuti urutan tabel berikut, dengan **Semua Sumber** tetap di awal. Urutan merupakan kurasi editorial untuk memprioritaskan pengaruh luas dalam teknologi, computer science, AI, dan engineering; bukan peringkat resmi atau hasil perhitungan skor. Kekuatan tiap kampus berbeda menurut bidang dan periode penilaian. Konfigurasi urutan berada pada `RSS_SOURCES.riset`; UI mempertahankan urutan tersebut untuk sumber yang berhasil dimuat.
+
+Label kampus disederhanakan menjadi **MIT**, **Stanford**, **Oxford**, dan **NUS Singapore**. Nama tampilan memakai properti `label` pada konfigurasi sumber; `name` tetap menjadi identitas untuk parameter API `source`, pencocokan cache, dan pengurutan.
+
+| Kampus / kanal | Nama pada filter |
 | :--- | :--- |
-| Massachusetts Institute of Technology | MIT News |
-| Stanford University | Stanford News |
-| University of Oxford | Oxford News |
-| National University of Singapore | NUS News |
-| Universitas Indonesia | UI |
-| Institut Teknologi Bandung | ITB |
-| Universitas Gadjah Mada | UGM |
-| California Institute of Technology | Caltech |
-| Olin College of Engineering | Olin College of Engineering |
+| Massachusetts Institute of Technology | MIT |
+| Stanford University | Stanford |
+| University of California, Berkeley (BAIR Blog) | UC Berkeley - BAIR |
+| University of California, Berkeley (Berkeley Engineering) | UC Berkeley - Engineering |
 | Carnegie Mellon University | Carnegie Mellon University |
-| Georgia Institute of Technology | Georgia Tech |
-| ETH Zurich | ETH Zurich |
-| KAIST | KAIST |
 | Tsinghua University | Tsinghua University |
+| ETH Zurich | ETH Zurich |
+| University of Illinois Urbana-Champaign | UIUC |
+| Georgia Institute of Technology | Georgia Tech |
+| California Institute of Technology | Caltech |
+| National University of Singapore | NUS Singapore |
 | Nanyang Technological University | NTU Singapore |
-| Institut Teknologi Sepuluh Nopember | ITS |
+| University of Oxford | Oxford |
+| KAIST | KAIST |
 | Institute of Science Tokyo | Institute of Science Tokyo |
+| King Abdullah University of Science and Technology | KAUST |
+| Mohamed bin Zayed University of Artificial Intelligence | MBZUAI |
+| Olin College of Engineering | Olin College of Engineering |
+| Institut Teknologi Bandung | ITB |
+| Institut Teknologi Sepuluh Nopember | ITS |
+| Universitas Indonesia | UI |
+| Universitas Gadjah Mada | UGM |
 
-Sepuluh kampus tambahan, dari Caltech sampai Institute of Science Tokyo pada tabel, menggunakan Google News dengan filter domain resmi dan rentang **30 hari terakhir**. Stanford, Oxford, NUS, UI, ITB, dan UGM juga menggunakan kueri Google News sesuai konfigurasi; MIT News menggunakan RSS langsung bertopik AI.
+**Kanal tambahan:** UIUC memakai Google News dengan filter domain Grainger Engineering dan Illinois News; [BAIR Blog](https://bair.berkeley.edu/blog/) memakai RSS langsung; [Berkeley Engineering](https://engineering.berkeley.edu/news/), KAUST, dan MBZUAI memakai Google News dengan filter domain resmi serta rentang 30 hari terakhir. UC Berkeley memiliki dua kanal agar riset AI dan engineering dapat dipilih terpisah. BAIR menggunakan artikel yang tersedia di RSS, tanpa batas 30 hari tambahan.
+
+Caltech, Olin, Carnegie Mellon, Georgia Tech, ETH Zurich, KAIST, Tsinghua, NTU Singapore, ITS, dan Institute of Science Tokyo juga memakai Google News dengan filter domain resmi dan rentang 30 hari terakhir. Stanford, Oxford, NUS, UI, ITB, dan UGM memakai kueri Google News sesuai konfigurasi. MIT News memakai RSS langsung bertopik AI.
 
 ### Teknologi & Engineering — 8 media
 
@@ -248,7 +259,7 @@ NVIDIA, Apple, Google, OpenAI, Anthropic, Xiaomi, dan OPPO. Feed menggunakan pen
 
 IndustryWeek dan Manufacturing Digital memakai pencarian Google News dengan filter domain penerbit dan rentang **30 hari terakhir**. Bisnis.com memakai domain `ekonomi.bisnis.com` dan kata kunci manufaktur/industri/pabrik; CNBC Indonesia memakai domain `cnbcindonesia.com` dengan tambahan kata kunci PMI, keduanya dalam 30 hari terakhir. Sumber industri lainnya menggunakan feed langsung.
 
-Seluruh **40 sumber unik** dari dua kategori sebelumnya dipertahankan dalam empat kategori fokus di atas. Setiap sumber memiliki satu kategori utama; media yang sebelumnya muncul di dua tab kini terkumpul di Teknologi & Engineering.
+Empat kategori fokus di atas mencakup **45 sumber unik**, termasuk lima kanal tambahan untuk empat kampus baru. Setiap sumber memiliki satu kategori utama; media yang sebelumnya muncul di dua tab kini terkumpul di Teknologi & Engineering.
 
 ### Saham
 

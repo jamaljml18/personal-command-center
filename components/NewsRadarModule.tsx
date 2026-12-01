@@ -17,7 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { formatRelativeTime } from "@/lib/format";
-import { NEWS_CATEGORY_META, RSS_SOURCES, UMUM_REGION_META } from "@/lib/rss-sources";
+import { getNewsSourceLabel, NEWS_CATEGORY_META, RSS_SOURCES, UMUM_REGION_META } from "@/lib/rss-sources";
 import type {
   NewsCategory,
   NewsItem,
@@ -100,7 +100,13 @@ export default function NewsRadarModule() {
         if (requestId !== newsRequestId.current) return;
         setItems(json.items);
         if (targetSource === "Semua") {
-          setAvailableSources(json.sourcesUsed);
+          // Respect the configured editorial order even if a cached response uses an older order.
+          const activeSources = new Set(json.sourcesUsed);
+          setAvailableSources(
+            targetCategory === "riset"
+              ? RSS_SOURCES.riset.filter((source) => activeSources.has(source.name)).map((source) => source.name)
+              : json.sourcesUsed
+          );
           setFailedSources(json.failedSources);
         }
       } catch (err) {
@@ -308,7 +314,7 @@ export default function NewsRadarModule() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 dark:text-slate-400">
                   <Radio className="h-3.5 w-3.5 text-emerald-500" />
-                  Filter Sumber Aktif
+                  {category === "riset" ? "Sumber Kampus & Riset" : "Filter Sumber Aktif"}
                 </span>
                 {selectedSource !== "Semua" && (
                   <button
@@ -321,6 +327,12 @@ export default function NewsRadarModule() {
                   </button>
                 )}
               </div>
+
+              {category === "riset" && (
+                <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                  Diurutkan menurut kurasi pengaruh teknologi & engineering global.
+                </p>
+              )}
 
               <div className="filter-chip-strip no-scrollbar flex flex-nowrap items-center gap-2 overflow-x-auto sm:flex-wrap sm:overflow-visible">
                 <button
@@ -355,7 +367,7 @@ export default function NewsRadarModule() {
                             : "bg-emerald-500/80"
                         }`}
                       />
-                      <span>{src}</span>
+                      <span>{getNewsSourceLabel(src, category)}</span>
                     </button>
                   );
                 })}
@@ -385,7 +397,7 @@ export default function NewsRadarModule() {
                   {category === "umum" && region !== "semua"
                     ? ` · ${activeRegionLabel}`
                     : ""}
-                  {selectedSource !== "Semua" ? ` · ${selectedSource}` : ""}
+                  {selectedSource !== "Semua" ? ` · ${getNewsSourceLabel(selectedSource, category)}` : ""}
                 </h3>
                 <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                   Dihasilkan oleh Gemini 3.1 Flash-Lite dari headline RSS yang sedang tampil
@@ -477,7 +489,7 @@ export default function NewsRadarModule() {
                     </span>
                     <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full bg-white/75 dark:bg-slate-800/70 px-2.5 py-0.5 font-bold text-blue-700 dark:text-blue-300 ring-1 ring-blue-100/80 dark:ring-blue-400/25">
                       <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-blue-500" />
-                      <span className="truncate">{item.source}</span>
+                      <span className="truncate">{getNewsSourceLabel(item.source, category)}</span>
                     </span>
                   </div>
                   <span className="shrink-0 text-[11px] font-semibold text-slate-500 dark:text-slate-400">

@@ -2,6 +2,7 @@ import type { NewsCategory, NewsRegion } from "./types";
 
 export interface RssFeedSource {
   name: string;
+  label?: string;
   url: string;
 }
 
@@ -90,74 +91,99 @@ export const UMUM_REGION_META: Record<NewsRegion, { label: string }> = {
 // Satu sumber ditempatkan pada kategori utama yang paling sesuai.
 export const RSS_SOURCES: Record<NewsCategory, RssFeedSource[]> = {
   umum: UMUM_REGION_SOURCES.semua,
+  // Urutan kurasi pengaruh teknologi/engineering; Berkeley memiliki dua kanal.
   riset: [
     {
       name: "MIT News",
+      label: "MIT",
       url: "https://news.mit.edu/topic/mitartificial-intelligence2-rss.xml",
     },
     {
       name: "Stanford News",
+      label: "Stanford",
       url: "https://news.google.com/rss/search?q=(site:news.stanford.edu+OR+site:hai.stanford.edu)+when:30d&hl=en-US&gl=US&ceid=US:en",
     },
     {
-      name: "Oxford News",
-      url: "https://news.google.com/rss/search?q=site:ox.ac.uk/news+when:30d&hl=en-GB&gl=GB&ceid=GB:en",
+      name: "UC Berkeley - BAIR",
+      url: "https://bair.berkeley.edu/blog/feed.xml",
     },
     {
-      name: "NUS News",
-      url: "https://news.google.com/rss/search?q=site:news.nus.edu.sg+when:30d&hl=en-SG&gl=SG&ceid=SG:en",
-    },
-    {
-      name: "UI",
-      url: "https://news.google.com/rss/search?q=(site:ui.ac.id+OR+%22Universitas+Indonesia%22)+riset+OR+teknologi+OR+inovasi+when:30d&hl=id&gl=ID&ceid=ID:id",
-    },
-    {
-      name: "ITB",
-      url: "https://news.google.com/rss/search?q=(site:itb.ac.id/berita+OR+%22ITB%22)+riset+OR+teknologi+OR+inovasi+when:30d&hl=id&gl=ID&ceid=ID:id",
-    },
-    {
-      name: "UGM",
-      url: "https://news.google.com/rss/search?q=(site:ugm.ac.id/id/berita+OR+%22UGM%22)+riset+OR+teknologi+OR+inovasi+when:30d&hl=id&gl=ID&ceid=ID:id",
-    },
-    {
-      name: "Caltech",
-      url: "https://news.google.com/rss/search?q=site%3Acaltech.edu+when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
-    },
-    {
-      name: "Olin College of Engineering",
-      url: "https://news.google.com/rss/search?q=site%3Aolin.edu+when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
+      name: "UC Berkeley - Engineering",
+      url: "https://news.google.com/rss/search?q=site%3Aengineering.berkeley.edu%2Fnews+when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
     },
     {
       name: "Carnegie Mellon University",
       url: "https://news.google.com/rss/search?q=site%3Acmu.edu+when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
     },
     {
-      name: "Georgia Tech",
-      url: "https://news.google.com/rss/search?q=site%3Agatech.edu+when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
+      name: "Tsinghua University",
+      url: "https://news.google.com/rss/search?q=site%3Atsinghua.edu.cn+when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
     },
     {
       name: "ETH Zurich",
       url: "https://news.google.com/rss/search?q=site%3Aethz.ch+when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
     },
     {
-      name: "KAIST",
-      url: "https://news.google.com/rss/search?q=site%3Akaist.ac.kr+when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
+      name: "UIUC",
+      url: "https://news.google.com/rss/search?q=%28site%3Agrainger.illinois.edu%2Fnews+OR+site%3Anews.illinois.edu%29+when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
     },
     {
-      name: "Tsinghua University",
-      url: "https://news.google.com/rss/search?q=site%3Atsinghua.edu.cn+when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
+      name: "Georgia Tech",
+      url: "https://news.google.com/rss/search?q=site%3Agatech.edu+when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
+    },
+    {
+      name: "Caltech",
+      url: "https://news.google.com/rss/search?q=site%3Acaltech.edu+when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
+    },
+    {
+      name: "NUS News",
+      label: "NUS Singapore",
+      url: "https://news.google.com/rss/search?q=site:news.nus.edu.sg+when:30d&hl=en-SG&gl=SG&ceid=SG:en",
     },
     {
       name: "NTU Singapore",
       url: "https://news.google.com/rss/search?q=site%3Antu.edu.sg+when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
     },
     {
-      name: "ITS",
-      url: "https://news.google.com/rss/search?q=site%3Aits.ac.id%2Fnews+when%3A30d&hl=id&gl=ID&ceid=ID%3Aid",
+      name: "Oxford News",
+      label: "Oxford",
+      url: "https://news.google.com/rss/search?q=site:ox.ac.uk/news+when:30d&hl=en-GB&gl=GB&ceid=GB:en",
+    },
+    {
+      name: "KAIST",
+      url: "https://news.google.com/rss/search?q=site%3Akaist.ac.kr+when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
     },
     {
       name: "Institute of Science Tokyo",
       url: "https://news.google.com/rss/search?q=site%3Aisct.ac.jp+when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
+    },
+    {
+      name: "KAUST",
+      url: "https://news.google.com/rss/search?q=%28site%3Akaust.edu.sa+OR+site%3Adiscovery.kaust.edu.sa%29+when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
+    },
+    {
+      name: "MBZUAI",
+      url: "https://news.google.com/rss/search?q=site%3Ambzuai.ac.ae+%28research+OR+AI+OR+engineering%29+when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
+    },
+    {
+      name: "Olin College of Engineering",
+      url: "https://news.google.com/rss/search?q=site%3Aolin.edu+when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
+    },
+    {
+      name: "ITB",
+      url: "https://news.google.com/rss/search?q=(site:itb.ac.id/berita+OR+%22ITB%22)+riset+OR+teknologi+OR+inovasi+when:30d&hl=id&gl=ID&ceid=ID:id",
+    },
+    {
+      name: "ITS",
+      url: "https://news.google.com/rss/search?q=site%3Aits.ac.id%2Fnews+when%3A30d&hl=id&gl=ID&ceid=ID%3Aid",
+    },
+    {
+      name: "UI",
+      url: "https://news.google.com/rss/search?q=(site:ui.ac.id+OR+%22Universitas+Indonesia%22)+riset+OR+teknologi+OR+inovasi+when:30d&hl=id&gl=ID&ceid=ID:id",
+    },
+    {
+      name: "UGM",
+      url: "https://news.google.com/rss/search?q=(site:ugm.ac.id/id/berita+OR+%22UGM%22)+riset+OR+teknologi+OR+inovasi+when:30d&hl=id&gl=ID&ceid=ID:id",
     },
   ],
   teknologi: [
@@ -270,6 +296,10 @@ export const RSS_SOURCES: Record<NewsCategory, RssFeedSource[]> = {
   ],
 };
 
+export function getNewsSourceLabel(sourceName: string, category: NewsCategory): string {
+  return RSS_SOURCES[category].find((source) => source.name === sourceName)?.label ?? sourceName;
+}
+
 export const NEWS_CATEGORY_META: Record<
   NewsCategory,
   { label: string; description: string }
@@ -280,7 +310,7 @@ export const NEWS_CATEGORY_META: Record<
   },
   "riset": {
     "label": "Kampus & Riset",
-    "description": "Penemuan ilmiah, publikasi, dan inovasi dari 17 kampus dunia dan Indonesia."
+    "description": "Penemuan ilmiah, publikasi, dan inovasi dari 21 kampus dunia dan Indonesia, melalui 22 sumber terkurasi."
   },
   "teknologi": {
     "label": "Teknologi & Engineering",
