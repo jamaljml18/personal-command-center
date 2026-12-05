@@ -219,6 +219,34 @@ export const RSS_SOURCES: Record<NewsCategory, RssFeedSource[]> = {
       name: "CNBC Technology",
       url: "https://www.cnbc.com/id/19854910/device/rss/rss.html",
     },
+    {
+      name: "CIO Dive",
+      url: "https://www.ciodive.com/feeds/news/",
+    },
+    {
+      name: "MIT Sloan Management Review",
+      url: "https://sloanreview.mit.edu/feed/",
+    },
+    {
+      name: "InfoQ",
+      url: "https://feed.infoq.com/",
+    },
+    {
+      name: "The New Stack",
+      url: "https://thenewstack.io/feed/",
+    },
+    {
+      name: "EE Times",
+      url: "https://www.eetimes.com/feed/",
+    },
+    {
+      name: "Semiconductor Engineering",
+      url: "https://news.google.com/rss/search?q=site%3Asemiengineering.com+when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
+    },
+    {
+      name: "Engineering.com",
+      url: "https://www.engineering.com/feed/",
+    },
   ],
   bigtech: [
     {
@@ -248,6 +276,50 @@ export const RSS_SOURCES: Record<NewsCategory, RssFeedSource[]> = {
     {
       name: "OPPO",
       url: "https://news.google.com/rss/search?q=OPPO+(smartphone+OR+Find+OR+AI+OR+technology)+when:14d&hl=en-US&gl=US&ceid=US:en",
+    },
+    {
+      name: "Microsoft",
+      url: "https://blogs.microsoft.com/feed/",
+    },
+    {
+      name: "Amazon Web Services",
+      url: "https://aws.amazon.com/blogs/aws/feed/",
+    },
+    {
+      name: "Meta",
+      url: "https://about.fb.com/feed/",
+    },
+    {
+      name: "VentureBeat AI",
+      url: "https://news.google.com/rss/search?q=site%3Aventurebeat.com+%28AI+OR+enterprise+OR+machine+learning%29+when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
+    },
+    {
+      name: "The Decoder",
+      url: "https://the-decoder.com/feed/",
+    },
+    {
+      name: "Hugging Face Blog",
+      url: "https://huggingface.co/blog/feed.xml",
+    },
+    {
+      name: "Samsung",
+      url: "https://news.samsung.com/global/feed",
+    },
+    {
+      name: "Toyota",
+      url: "https://news.google.com/rss/search?q=Toyota+%28%22Toyota+Production+System%22+OR+kaizen+OR+jidoka+OR+%22lean+manufacturing%22+OR+robotics+OR+%22artificial+intelligence%22%29+-jobs+-careers+when%3A90d&hl=en-US&gl=US&ceid=US%3Aen",
+    },
+    {
+      name: "Bosch",
+      url: "https://news.google.com/rss/search?q=Bosch+%28%22industrial+AI%22+OR+%22Industry+4.0%22+OR+manufacturing+OR+automation+OR+robotics%29+-jobs+-careers+when%3A60d&hl=en-US&gl=US&ceid=US%3Aen",
+    },
+    {
+      name: "IBM",
+      url: "https://news.google.com/rss/search?q=%28site%3Aresearch.ibm.com%2Fblog+OR+site%3Anewsroom.ibm.com%29+%28AI+OR+quantum+OR+automation+OR+chip%29+when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
+    },
+    {
+      name: "ASML",
+      url: "https://news.google.com/rss/search?q=ASML+%28EUV+OR+lithography+OR+semiconductor+OR+AI%29+-jobs+-careers+when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
     },
   ],
   manufaktur: [
@@ -283,6 +355,30 @@ export const RSS_SOURCES: Record<NewsCategory, RssFeedSource[]> = {
       name: "CNBC Indonesia",
       url: "https://news.google.com/rss/search?q=site%3Acnbcindonesia.com+%28manufaktur+OR+industri+OR+pabrik+OR+PMI%29+when%3A30d&hl=id&gl=ID&ceid=ID%3Aid",
     },
+    {
+      name: "Automation World",
+      url: "https://news.google.com/rss/search?q=site%3Aautomationworld.com+when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
+    },
+    {
+      name: "Control Engineering",
+      url: "https://news.google.com/rss/search?q=site%3Acontroleng.com+when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
+    },
+    {
+      name: "Manufacturing.net",
+      url: "https://news.google.com/rss/search?q=site%3Amanufacturing.net+when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
+    },
+    {
+      name: "Modern Machine Shop",
+      url: "https://news.google.com/rss/search?q=site%3Ammsonline.com+when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
+    },
+    {
+      name: "Assembly Magazine",
+      url: "https://news.google.com/rss/search?q=site%3Aassemblymag.com+when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
+    },
+    {
+      name: "Quality Magazine",
+      url: "https://news.google.com/rss/search?q=site%3Aqualitymag.com+when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
+    },
   ],
   saham: [
     {
@@ -314,15 +410,15 @@ export const NEWS_CATEGORY_META: Record<
   },
   "teknologi": {
     "label": "Teknologi & Engineering",
-    "description": "Analisis teknologi, perangkat, software, dan engineering dari delapan media pilihan."
+    "description": "Analisis teknologi, engineering, semikonduktor, arsitektur software, dan strategi IT untuk pemimpin bisnis serta praktisi."
   },
   "bigtech": {
     "label": "Big Tech & AI",
-    "description": "Perkembangan NVIDIA, Apple, Google, OpenAI, Anthropic, Xiaomi, dan OPPO: AI, chip, serta strategi perusahaan."
+    "description": "Perkembangan perusahaan teknologi, AI enterprise, cloud, semikonduktor, dan inovasi produksi dari sumber resmi serta media independen."
   },
   "manufaktur": {
     "label": "Industri & Manufaktur",
-    "description": "Pabrik, otomasi, robotika, dan rantai pasok, dengan liputan industri global serta Indonesia."
+    "description": "Pabrik, otomasi, robotika, CNC, perakitan, kontrol kualitas, dan rantai pasok dari sumber industri global serta Indonesia."
   },
   "saham": {
     "label": "Saham",

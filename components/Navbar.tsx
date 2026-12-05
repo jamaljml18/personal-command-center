@@ -60,16 +60,16 @@ export default function Navbar({ activeView, onChangeView }: NavbarProps) {
       <div className="liquid-glass-nav animate-nav-enter mx-auto flex max-w-6xl flex-col gap-3 rounded-3xl px-4 py-3 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex min-w-0 items-center justify-between gap-3 lg:flex-1">
           <div className="flex min-w-0 flex-1 items-center gap-3">
-            <div className="neu-card-sm brand-emblem group relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-blue-600 dark:text-blue-400 transition-transform duration-300 hover:scale-105">
-              <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-blue-500/15 to-indigo-500/15 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-              <Command className="relative h-5 w-5" />
+            <div className="neu-card-sm brand-emblem group relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-blue-600 transition-transform duration-300 hover:scale-105 dark:text-blue-400">
+              <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-blue-500/20 to-indigo-500/20 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+              <Command className="relative h-5 w-5 transition-transform duration-300 group-hover:rotate-12" />
             </div>
             <div className="min-w-0">
               <h1 className="truncate text-base font-extrabold tracking-tight text-slate-800 dark:text-slate-100 sm:text-lg">
                 Personal Command Center
               </h1>
               <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.7)]" />
+                <span className="animate-soft-pulse inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]" />
                 <span className="truncate">Keuangan · Aktivitas · Radar Tren</span>
               </div>
             </div>

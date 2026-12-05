@@ -305,7 +305,7 @@ export default function NewsRadarModule() {
           )}
 
           {category === "umum" && availableSources.length > 0 && (
-            <div className="h-px w-full bg-gradient-to-r from-transparent via-white/80 to-transparent" />
+            <div className="h-px w-full bg-gradient-to-r from-transparent via-white/80 to-transparent dark:via-blue-300/15" />
           )}
 
           {/* Interactive Active Source Filter Row */}
@@ -511,9 +511,9 @@ export default function NewsRadarModule() {
               </div>
 
               {/* Uniform Bottom Footer */}
-              <div className="mt-5 flex items-center justify-between border-t border-white/70 dark:border-white/10 pt-3 text-xs font-bold text-blue-600 dark:text-blue-400">
+              <div className="mt-5 flex items-center justify-between border-t border-white/70 pt-3 text-xs font-bold text-blue-600 dark:border-white/10 dark:text-blue-400">
                 <span>Baca selengkapnya</span>
-                <ExternalLink className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <ExternalLink className="h-3.5 w-3.5 shrink-0 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-0.5" />
               </div>
             </a>
           ))

@@ -8,6 +8,7 @@ import {
   Clock,
   ListChecks,
   Plus,
+  Sparkles,
   Trash2,
 } from "lucide-react";
 import {
@@ -239,14 +240,22 @@ export default function ActivityModule() {
       )}
 
       {/* Daily Progress Overview Card (Liquid Glass + Neumorphic Inset Track) */}
-      <div className="liquid-glass liquid-glass-interactive rounded-3xl p-5 sm:p-6">
+      <div className="liquid-glass liquid-glass-interactive card-accent-teal rounded-3xl p-5 sm:p-6">
         <div className="module-heading flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <span className="text-xs font-bold tracking-wider text-slate-500 dark:text-slate-400 uppercase">
-              Progres Harian
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+                Progres Harian
+              </span>
+              {summary.total > 0 && summary.completionPercent === 100 && (
+                <span className="animate-card-in inline-flex items-center gap-1 rounded-full bg-emerald-100/90 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">
+                  <Sparkles className="h-3 w-3" />
+                  Target Tercapai
+                </span>
+              )}
+            </div>
             <div className="mt-1.5 flex items-baseline gap-2.5">
-              <span className="text-3xl font-extrabold text-slate-800 dark:text-slate-100 tabular-nums sm:text-4xl">
+              <span className="text-3xl font-extrabold text-slate-800 tabular-nums dark:text-slate-100 sm:text-4xl">
                 {summary.completionPercent}%
               </span>
               <span className="text-sm font-medium text-slate-600 dark:text-slate-300">
@@ -261,10 +270,10 @@ export default function ActivityModule() {
           </div>
         </div>
 
-        {/* Neumorphic Inset Progress Bar Track with Smooth Sheen */}
+        {/* Neumorphic Inset Progress Bar Track with Smooth Luminous Sheen */}
         <div className="neu-inset mt-5 h-4 w-full overflow-hidden rounded-full p-0.5">
           <div
-            className={`h-full rounded-full bg-gradient-to-r from-blue-500 via-indigo-500 to-teal-400 transition-all duration-700 ease-out ${
+            className={`h-full rounded-full bg-gradient-to-r from-blue-500 via-indigo-500 to-teal-400 shadow-[0_0_16px_rgba(59,130,246,0.45)] transition-all duration-700 ease-out dark:shadow-[0_0_20px_rgba(96,165,250,0.55)] ${
               summary.completionPercent > 0 ? "progress-sheen" : ""
             }`}
             style={{ width: `${summary.completionPercent}%` }}

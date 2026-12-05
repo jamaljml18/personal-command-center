@@ -3,7 +3,17 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { resolveTheme, THEME_STORAGE_KEY, type Theme } from "@/lib/theme";
 
-const ThemeContext = createContext<{ theme: Theme; toggleTheme: () => void } | null>(null);
+interface ThemeOrigin {
+  x: number;
+  y: number;
+}
+
+interface ThemeContextValue {
+  theme: Theme;
+  toggleTheme: (origin?: ThemeOrigin) => void;
+}
+
+const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export default function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>("light");
@@ -17,7 +27,11 @@ export default function ThemeProvider({ children }: { children: React.ReactNode 
   useEffect(() => {
     const system = window.matchMedia("(prefers-color-scheme: dark)");
     let saved: string | null = null;
-    try { saved = localStorage.getItem(THEME_STORAGE_KEY); } catch { /* Use system preference. */ }
+    try {
+      saved = localStorage.getItem(THEME_STORAGE_KEY);
+    } catch {
+      /* Use system preference. */
+    }
     preference.current = saved === "light" || saved === "dark" ? saved : null;
     applyTheme(resolveTheme(saved, system.matches));
 
@@ -39,14 +53,48 @@ export default function ThemeProvider({ children }: { children: React.ReactNode 
     };
   }, [applyTheme]);
 
-  const toggleTheme = useCallback(() => {
-    const next: Theme = theme === "dark" ? "light" : "dark";
-    preference.current = next;
-    applyTheme(next);
-    try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch { /* Keep the choice for this session. */ }
-  }, [theme, applyTheme]);
+  const toggleTheme = useCallback(
+    (origin?: ThemeOrigin) => {
+      const next: Theme = theme === "dark" ? "light" : "dark";
+      preference.current = next;
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, next);
+      } catch {
+        /* Keep the choice for this session. */
+      }
 
-  return <ThemeContext.Provider value={{ theme, toggleTheme }}>{children}</ThemeContext.Provider>;
+      const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const docWithTransition = document as Document & {
+        startViewTransition?: (cb: () => void) => void;
+      };
+
+      if (!prefersReduced && typeof docWithTransition.startViewTransition === "function") {
+        const x = origin?.x ?? window.innerWidth - 48;
+        const y = origin?.y ?? 36;
+        const maxRadius = Math.hypot(
+          Math.max(x, window.innerWidth - x),
+          Math.max(y, window.innerHeight - y)
+        );
+        const root = document.documentElement;
+        root.style.setProperty("--theme-x", `${x}px`);
+        root.style.setProperty("--theme-y", `${y}px`);
+        root.style.setProperty("--theme-r", `${Math.ceil(maxRadius)}px`);
+        docWithTransition.startViewTransition(() => {
+          applyTheme(next);
+        });
+        return;
+      }
+
+      applyTheme(next);
+    },
+    [theme, applyTheme]
+  );
+
+  return (
+    <ThemeContext.Provider value={{ theme, toggleTheme }}>
+      {children}
+    </ThemeContext.Provider>
+  );
 }
 
 export function useTheme() {

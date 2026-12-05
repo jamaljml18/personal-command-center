@@ -239,13 +239,13 @@ export default function FinanceModule() {
       {/* 4 Equal-Height Liquid Glass Summary Cards (Overall + Monthly) */}
       <div className="grid auto-rows-fr grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {/* Card 1: Sisa Saldo Keseluruhan (All-Time) */}
-        <div className="liquid-glass liquid-glass-interactive animate-card-in flex h-full flex-col justify-between rounded-3xl p-5">
+        <div className="liquid-glass liquid-glass-interactive card-accent-teal animate-card-in group flex h-full flex-col justify-between rounded-3xl p-5">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-bold tracking-wider text-slate-500 dark:text-slate-400 uppercase">
+              <span className="text-[11px] font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400">
                 Saldo Keseluruhan
               </span>
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500/18 to-blue-500/18 text-teal-600 dark:text-teal-400 ring-1 ring-white/85 dark:ring-white/10">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500/20 to-blue-500/20 text-teal-600 ring-1 ring-white/85 transition-transform duration-300 group-hover:scale-110 dark:from-teal-400/20 dark:to-blue-400/20 dark:text-teal-300 dark:ring-teal-300/20 dark:shadow-[0_0_16px_-4px_rgba(45,212,191,0.45)]">
                 <Landmark className="h-4 w-4" />
               </div>
             </div>
@@ -257,9 +257,9 @@ export default function FinanceModule() {
               {formatRupiah(summary.overallBalance)}
             </p>
           </div>
-          <div className="mt-4 flex items-center justify-between gap-2 border-t border-white/70 dark:border-white/10 pt-3 text-xs text-slate-600 dark:text-slate-300">
+          <div className="mt-4 flex items-center justify-between gap-2 border-t border-white/70 pt-3 text-xs text-slate-600 dark:border-white/10 dark:text-slate-300">
             <span>Total Tabungan</span>
-            <span className="font-bold text-teal-700 dark:text-teal-300 tabular-nums">
+            <span className="font-bold text-teal-700 tabular-nums dark:text-teal-300">
               {formatRupiah(summary.overallSaving)}
             </span>
           </div>
@@ -267,15 +267,15 @@ export default function FinanceModule() {
 
         {/* Card 2: Sisa Saldo Bulan Ini */}
         <div
-          className="liquid-glass liquid-glass-interactive animate-card-in flex h-full flex-col justify-between rounded-3xl p-5"
+          className="liquid-glass liquid-glass-interactive animate-card-in group flex h-full flex-col justify-between rounded-3xl p-5"
           style={{ animationDelay: "50ms" }}
         >
           <div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-bold tracking-wider text-slate-500 dark:text-slate-400 uppercase">
+              <span className="text-[11px] font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400">
                 Saldo Bulan Ini
               </span>
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500/18 to-indigo-500/18 text-blue-600 dark:text-blue-400 ring-1 ring-white/85 dark:ring-white/10">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500/20 to-indigo-500/20 text-blue-600 ring-1 ring-white/85 transition-transform duration-300 group-hover:scale-110 dark:from-blue-400/20 dark:to-indigo-400/20 dark:text-blue-300 dark:ring-blue-300/20 dark:shadow-[0_0_16px_-4px_rgba(59,130,246,0.45)]">
                 <Wallet className="h-4 w-4" />
               </div>
             </div>
@@ -287,12 +287,12 @@ export default function FinanceModule() {
               {formatRupiah(summary.balance)}
             </p>
           </div>
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-1.5 border-t border-white/70 dark:border-white/10 pt-3 text-xs text-slate-600 dark:text-slate-300">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-1.5 border-t border-white/70 pt-3 text-xs text-slate-600 dark:border-white/10 dark:text-slate-300">
             <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-300">
               <TrendingUp className="h-3.5 w-3.5 shrink-0" />
               {formatRupiah(summary.totalIncome)}
             </span>
-            <span className="rounded-full bg-white/70 dark:bg-slate-800/70 px-2 py-0.5 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+            <span className="rounded-full bg-white/70 px-2 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-slate-800/80 dark:text-slate-300">
               {formatRupiah(summary.weeklyBudgetRemaining)}/mgg
             </span>
           </div>
@@ -300,32 +300,32 @@ export default function FinanceModule() {
 
         {/* Card 3: Total Pengeluaran Bulan Ini */}
         <div
-          className="liquid-glass liquid-glass-interactive animate-card-in flex h-full flex-col justify-between rounded-3xl p-5"
+          className="liquid-glass liquid-glass-interactive card-accent-rose animate-card-in group flex h-full flex-col justify-between rounded-3xl p-5"
           style={{ animationDelay: "100ms" }}
         >
           <div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-bold tracking-wider text-slate-500 dark:text-slate-400 uppercase">
+              <span className="text-[11px] font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400">
                 Pengeluaran Bulan Ini
               </span>
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-500/18 to-orange-400/18 text-rose-600 dark:text-rose-400 ring-1 ring-white/85 dark:ring-white/10">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-500/20 to-orange-400/20 text-rose-600 ring-1 ring-white/85 transition-transform duration-300 group-hover:scale-110 dark:from-rose-400/20 dark:to-orange-400/20 dark:text-rose-300 dark:ring-rose-300/20 dark:shadow-[0_0_16px_-4px_rgba(251,113,133,0.45)]">
                 <TrendingDown className="h-4 w-4" />
               </div>
             </div>
-            <p className="mt-3.5 break-words text-2xl font-extrabold tracking-tight text-slate-800 dark:text-slate-100 tabular-nums">
+            <p className="mt-3.5 break-words text-2xl font-extrabold tracking-tight text-slate-800 tabular-nums dark:text-slate-100">
               {formatRupiah(summary.totalExpense)}
             </p>
           </div>
-          <div className="mt-4 border-t border-white/70 dark:border-white/10 pt-3 text-xs text-slate-600 dark:text-slate-300">
+          <div className="mt-4 border-t border-white/70 pt-3 text-xs text-slate-600 dark:border-white/10 dark:text-slate-300">
             {summary.totalIncome > 0 ? (
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between font-medium">
                   <span>Porsi pemasukan</span>
-                  <span className="font-bold text-rose-600 dark:text-rose-400 tabular-nums">{expenseRatio}%</span>
+                  <span className="font-bold text-rose-600 tabular-nums dark:text-rose-400">{expenseRatio}%</span>
                 </div>
                 <div className="neu-inset h-1.5 w-full overflow-hidden rounded-full">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-rose-400 to-rose-500 transition-all duration-500"
+                    className="h-full rounded-full bg-gradient-to-r from-rose-400 to-rose-500 shadow-[0_0_10px_rgba(244,63,94,0.45)] transition-all duration-500"
                     style={{ width: `${expenseRatio}%` }}
                   />
                 </div>
@@ -338,25 +338,25 @@ export default function FinanceModule() {
 
         {/* Card 4: Rasio Tabungan % Bulan Ini */}
         <div
-          className="liquid-glass liquid-glass-interactive animate-card-in flex h-full flex-col justify-between rounded-3xl p-5"
+          className="liquid-glass liquid-glass-interactive card-accent-indigo animate-card-in group flex h-full flex-col justify-between rounded-3xl p-5"
           style={{ animationDelay: "150ms" }}
         >
           <div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-bold tracking-wider text-slate-500 dark:text-slate-400 uppercase">
+              <span className="text-[11px] font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400">
                 Rasio Tabungan
               </span>
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500/18 to-teal-400/18 text-indigo-600 dark:text-indigo-400 ring-1 ring-white/85 dark:ring-white/10">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500/20 to-violet-400/20 text-indigo-600 ring-1 ring-white/85 transition-transform duration-300 group-hover:scale-110 dark:from-indigo-400/20 dark:to-violet-400/20 dark:text-indigo-300 dark:ring-indigo-300/20 dark:shadow-[0_0_16px_-4px_rgba(129,140,248,0.45)]">
                 <PiggyBank className="h-4 w-4" />
               </div>
             </div>
-            <p className="mt-3.5 text-2xl font-extrabold tracking-tight text-slate-800 dark:text-slate-100 tabular-nums">
+            <p className="mt-3.5 text-2xl font-extrabold tracking-tight text-slate-800 tabular-nums dark:text-slate-100">
               {summary.savingRatioPercent}%
             </p>
           </div>
-          <div className="mt-4 flex items-center justify-between gap-2 border-t border-white/70 dark:border-white/10 pt-3 text-xs text-slate-600 dark:text-slate-300">
+          <div className="mt-4 flex items-center justify-between gap-2 border-t border-white/70 pt-3 text-xs text-slate-600 dark:border-white/10 dark:text-slate-300">
             <span>Tabungan Bulan Ini</span>
-            <span className="font-bold text-indigo-700 dark:text-indigo-300 tabular-nums">
+            <span className="font-bold text-indigo-700 tabular-nums dark:text-indigo-300">
               {formatRupiah(summary.totalSaving)}
             </span>
           </div>
@@ -376,8 +376,15 @@ export default function FinanceModule() {
 
           <form onSubmit={handleSubmit} className="mt-5 flex flex-1 flex-col justify-between gap-4">
             <div className="space-y-4">
-            {/* Tactile Type Selector */}
-            <div className="neu-inset grid grid-cols-3 gap-1.5 rounded-2xl p-1.5">
+            {/* Tactile Sliding Type Selector */}
+            <div className="segment-track neu-inset grid grid-cols-3 gap-1.5 rounded-2xl p-1.5">
+              <span
+                aria-hidden="true"
+                className="segment-indicator"
+                style={{
+                  transform: `translateX(calc(${(["expense", "income", "saving"] as TransactionType[]).indexOf(type)} * (100% + 6px)))`,
+                }}
+              />
               {(["expense", "income", "saving"] as TransactionType[]).map((itemType) => {
                 const active = type === itemType;
                 return (
@@ -385,10 +392,10 @@ export default function FinanceModule() {
                     key={itemType}
                     type="button"
                     onClick={() => handleTypeChange(itemType)}
-                    className={`cursor-pointer rounded-xl py-2.5 text-xs font-bold transition-all duration-200 ${
+                    className={`relative z-10 cursor-pointer rounded-xl py-2.5 text-xs font-bold transition-colors duration-200 ${
                       active
-                        ? "neu-card-sm text-blue-700 dark:text-blue-300"
-                        : "text-slate-600 dark:text-slate-300 hover:text-slate-800 dark:hover:text-slate-100"
+                        ? "text-blue-700 dark:text-blue-300"
+                        : "text-slate-600 hover:text-slate-800 dark:text-slate-300 dark:hover:text-slate-100"
                     }`}
                   >
                     {TYPE_CONFIG[itemType].label}

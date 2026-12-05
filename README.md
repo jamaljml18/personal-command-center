@@ -173,7 +173,7 @@ Tombol filter menggunakan radius pill `9999px`. Bayangan luar pada keadaan norma
 
 - **Pengambilan paralel:** server mengambil feed dengan `Promise.allSettled` dan timeout 8 detik per sumber. Sumber yang gagal diakses, gagal diparsing, atau tidak menghasilkan artikel valid masuk ke `failedSources`; sumber lainnya tetap ditampilkan.
 - **Mode Semua Sumber:** server mengambil hingga 2 artikel per sumber untuk kategori dengan ≥ 8 sumber, 3 artikel untuk 4–7 sumber, dan 6 artikel untuk kategori yang lebih kecil. Artikel digabung secara round-robin, judul duplikat dibuang, lalu hasil diurutkan berdasarkan tanggal publikasi terbaru.
-- **Batas gabungan:** kategori dengan ≥ 8 sumber memakai `Math.max(12, sources.length)`; kategori lain dibatasi 10 artikel. Konfigurasi saat ini membatasi **Kampus & Riset hingga 22 artikel**, **Teknologi & Engineering serta Industri & Manufaktur hingga 12 artikel**, dan kategori lainnya hingga 10 artikel. Jumlah aktual dapat lebih sedikit jika ada sumber gagal, feed kosong, atau judul duplikat.
+- **Batas gabungan:** kategori dengan ≥ 8 sumber memakai `Math.max(12, sources.length)`; kategori lain dibatasi 10 artikel. Konfigurasi saat ini membatasi **Kampus & Riset hingga 22 artikel**, **Teknologi & Engineering hingga 15 artikel**, **Big Tech & AI hingga 18 artikel**, **Industri & Manufaktur hingga 14 artikel**, serta Global & Wilayah dan Saham hingga 10 artikel. Jumlah aktual dapat lebih sedikit jika ada sumber gagal, feed kosong, atau judul duplikat.
 - **Perpindahan kategori:** respons pemuatan lama diabaikan ketika pengguna berganti pilihan, dan daftar sumber dikosongkan saat berpindah kategori/wilayah agar chip sebelumnya tidak tertinggal.
 - **Filter sumber:** memilih satu chip mengambil hingga **10 artikel** dari sumber tersebut. Saat hasil terfilter dimuat, UI mempertahankan daftar chip sumber dari pemuatan mode Semua Sumber.
 - **Cache:** pengambilan feed memakai `revalidate: 1800`. Respons API juga mengirim `s-maxage=1800, stale-while-revalidate=300`. Pembaruan berlangsung ketika ada permintaan dan cache direvalidasi; tidak ada jadwal polling otomatis di browser. Tombol refresh memuat API kembali, tetapi tidak memaksa penghapusan cache server/CDN.
@@ -189,9 +189,9 @@ Konfigurasi sumber, URL feed, nama chip, dan metadata kategori berada di `lib/rs
 | :--- | :--- | ---: | ---: |
 | Global & Wilayah | `umum` | 3 per wilayah | 10 artikel |
 | Kampus & Riset | `riset` | 22 (21 kampus) | 22 artikel |
-| Teknologi & Engineering | `teknologi` | 8 | 12 artikel |
-| Big Tech & AI | `bigtech` | 7 | 10 artikel |
-| Industri & Manufaktur | `manufaktur` | 8 | 12 artikel |
+| Teknologi & Engineering | `teknologi` | 15 | 15 artikel |
+| Big Tech & AI | `bigtech` | 18 | 18 artikel |
+| Industri & Manufaktur | `manufaktur` | 14 | 14 artikel |
 | Saham | `saham` | 2 | 10 artikel |
 
 ### Global & Wilayah
@@ -241,25 +241,65 @@ Label kampus disederhanakan menjadi **MIT**, **Stanford**, **Oxford**, dan **NUS
 
 Caltech, Olin, Carnegie Mellon, Georgia Tech, ETH Zurich, KAIST, Tsinghua, NTU Singapore, ITS, dan Institute of Science Tokyo juga memakai Google News dengan filter domain resmi dan rentang 30 hari terakhir. Stanford, Oxford, NUS, UI, ITB, dan UGM memakai kueri Google News sesuai konfigurasi. MIT News memakai RSS langsung bertopik AI.
 
-### Teknologi & Engineering — 8 media
+### Teknologi & Engineering — 15 sumber
 
-MIT Tech Review, Hacker News, Ars Technica, IEEE Spectrum, Techmeme, TechCrunch, The Verge, dan CNBC Technology. Seluruhnya menggunakan feed langsung, dengan fokus liputan produk, software, engineering, dan analisis teknologi.
-
-### Big Tech & AI — 7 perusahaan
-
-NVIDIA, Apple, Google, OpenAI, Anthropic, Xiaomi, dan OPPO. Feed menggunakan pencarian Google News bertopik per perusahaan dengan rentang **14 hari terakhir**, termasuk AI, chip, perangkat, dan strategi perusahaan.
-
-### Industri & Manufaktur — 8 sumber
-
-| Kelompok | Sumber |
+| Fokus | Sumber |
 | :--- | :--- |
-| Industri global | Manufacturing Dive, IndustryWeek, Manufacturing Digital |
-| Rantai pasok, otomasi & robotika | Supply Chain Dive, The Robot Report, IIoT World |
+| Analisis teknologi dan engineering | MIT Tech Review, IEEE Spectrum, Ars Technica, Engineering.com |
+| Strategi IT dan kepemimpinan bisnis | CIO Dive, MIT Sloan Management Review |
+| Arsitektur software dan cloud-native | InfoQ, The New Stack |
+| Elektronika dan semikonduktor | EE Times, Semiconductor Engineering |
+| Ekosistem teknologi dan bisnis | Hacker News, Techmeme, TechCrunch, The Verge, CNBC Technology |
+
+Semiconductor Engineering memakai Google News dengan filter domain `semiengineering.com` dan rentang 30 hari terakhir. Sumber lain pada kategori ini menggunakan feed langsung.
+
+### Big Tech & AI — 18 sumber
+
+| Fokus | Sumber |
+| :--- | :--- |
+| Perusahaan teknologi dan AI | NVIDIA, Apple, Google, OpenAI, Anthropic, Xiaomi, OPPO, Microsoft, Amazon Web Services, Meta, Samsung, IBM, ASML |
+| Teknologi produksi, TPS, dan otomasi industri | Toyota, Bosch |
+| Liputan AI enterprise dan analisis independen | VentureBeat AI, The Decoder |
+| Model terbuka dan praktik pengembangan AI | Hugging Face Blog |
+
+Tujuh sumber perusahaan awal memakai Google News bertopik per perusahaan dengan rentang 14 hari terakhir. Microsoft, AWS, Meta, The Decoder, dan Hugging Face menggunakan feed langsung. VentureBeat AI memakai Google News dengan filter `site:venturebeat.com` dan topik AI/enterprise/machine learning dalam 30 hari terakhir. Kanal perusahaan adalah sumber pengumuman resmi; liputan media memberi sudut pandang tambahan.
+
+**Fokus lima sumber tambahan:**
+
+| Sumber | Fokus dan pengambilan feed |
+| :--- | :--- |
+| Samsung | AI, chip, perangkat, dan pembaruan perusahaan melalui RSS langsung Samsung Global Newsroom |
+| Toyota | TPS, kaizen, jidoka, lean manufacturing, robotika, dan AI melalui Google News; rentang 90 hari |
+| Bosch | Industrial AI, Industry 4.0, manufaktur, otomasi, dan robotika melalui Google News; rentang 60 hari |
+| IBM | AI, quantum computing, otomasi, dan chip melalui Google News dengan filter IBM Research/Newsroom; rentang 30 hari |
+| ASML | EUV, litografi, semikonduktor, dan AI melalui Google News; rentang 30 hari |
+
+Pencarian Toyota, Bosch, dan ASML memakai nama perusahaan serta kata kunci topik, sehingga mencakup media industri dan sumber perusahaan. Kata kunci `-jobs -careers` mengurangi hasil lowongan. Rentang Toyota/Bosch lebih panjang agar topik spesifik tetap memiliki liputan. Sebagai referensi konsep TPS, lihat [Toyota Production System](https://global.toyota/en/company/vision-and-philosophy/production-system/).
+
+### Industri & Manufaktur — 14 sumber
+
+| Fokus | Sumber |
+| :--- | :--- |
+| Industri global dan manajemen operasi | Manufacturing Dive, IndustryWeek, Manufacturing Digital, Manufacturing.net |
+| Otomasi, kontrol, dan robotika | Automation World, Control Engineering, The Robot Report, IIoT World |
+| Produksi, perakitan, dan kualitas | Modern Machine Shop, Assembly Magazine, Quality Magazine |
+| Rantai pasok | Supply Chain Dive |
 | Manufaktur Indonesia | Bisnis.com Manufaktur, CNBC Indonesia |
 
-IndustryWeek dan Manufacturing Digital memakai pencarian Google News dengan filter domain penerbit dan rentang **30 hari terakhir**. Bisnis.com memakai domain `ekonomi.bisnis.com` dan kata kunci manufaktur/industri/pabrik; CNBC Indonesia memakai domain `cnbcindonesia.com` dengan tambahan kata kunci PMI, keduanya dalam 30 hari terakhir. Sumber industri lainnya menggunakan feed langsung.
+IndustryWeek, Manufacturing Digital, Automation World, Control Engineering, Manufacturing.net, Modern Machine Shop, Assembly Magazine, dan Quality Magazine memakai Google News dengan filter domain penerbit dan rentang 30 hari terakhir. Bisnis.com memakai domain `ekonomi.bisnis.com` dan kata kunci manufaktur/industri/pabrik; CNBC Indonesia memakai domain `cnbcindonesia.com` dengan tambahan kata kunci PMI, juga dalam 30 hari terakhir. Sumber industri lainnya menggunakan feed langsung.
 
-Empat kategori fokus di atas mencakup **45 sumber unik**, termasuk lima kanal tambahan untuk empat kampus baru. Setiap sumber memiliki satu kategori utama; media yang sebelumnya muncul di dua tab kini terkumpul di Teknologi & Engineering.
+### Dasar Kurasi Sumber
+
+Pemilihan memprioritaskan relevansi keputusan bisnis dan pekerjaan teknis, fokus editorial yang jelas, sumber penerbit yang dapat diidentifikasi, serta feed yang dapat dimuat. Ini adalah kurasi kegunaan, bukan klaim peringkat popularitas atau jaminan bahwa setiap CEO membaca seluruh sumber tersebut.
+
+- [CIO Dive](https://www.ciodive.com/about/) meliput strategi IT, infrastruktur, software, keamanan, dan data untuk pengambil keputusan.
+- [InfoQ](https://www.infoq.com/about-infoq/) berfokus pada pengembangan software profesional, arsitektur, dan penyebaran pengetahuan praktis.
+- [VentureBeat](https://venturebeat.com/about) menyediakan liputan AI untuk pengambil keputusan enterprise.
+- [Automation World](https://www.automationworld.com/about-us) melayani engineer, project manager, dan eksekutif yang bekerja dengan otomasi industri.
+
+Feed langsung dipakai jika berhasil dimuat. Untuk tambahan yang feed langsungnya gagal diakses saat pemeriksaan, konfigurasi menggunakan RSS Google News dengan filter domain penerbit. Ketersediaan tetap mengikuti layanan eksternal; `failedSources` melaporkan feed yang sedang gagal.
+
+Empat kategori fokus di atas kini mencakup **69 sumber unik**: 22 kanal kampus/riset, 15 teknologi/engineering, 18 Big Tech/AI, dan 14 industri/manufaktur. Setiap sumber memiliki satu kategori utama.
 
 ### Saham
 
