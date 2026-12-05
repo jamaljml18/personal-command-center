@@ -181,54 +181,58 @@ export default function ActivityModule() {
   const isToday = selectedDate === getTodayDateString();
 
   return (
-    <section className="module-stack space-y-6 sm:space-y-7">
+    <section className="module-stack space-y-5 sm:space-y-7">
       {/* Header + Date Selector */}
-      <div className="module-heading flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <span className="text-[11px] font-bold tracking-widest text-blue-600/90 dark:text-blue-400/90 uppercase">
+      <div className="module-heading flex flex-col gap-3.5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1.5">
+          <span className="block text-[11px] font-bold tracking-[0.14em] text-blue-600/90 uppercase dark:text-blue-400/90">
             Rutinitas & Fokus
           </span>
-          <h2 className="mt-0.5 text-2xl font-extrabold tracking-tight text-slate-800 dark:text-slate-100 sm:text-3xl">
+          <h2 className="text-2xl font-extrabold tracking-tight text-slate-800 dark:text-slate-100 sm:text-3xl">
             Daily Activity Tracker
           </h2>
-          <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-300">{formatReadableDate(selectedDate)}</p>
+          <p className="text-[13px] leading-relaxed text-slate-600 dark:text-slate-300 sm:text-sm">
+            {formatReadableDate(selectedDate)}
+          </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setSelectedDate((d) => shiftDateString(d, -1))}
-            aria-label="Hari sebelumnya"
-            className="neu-btn flex h-10 w-10 cursor-pointer items-center justify-center rounded-2xl text-slate-700 dark:text-slate-200"
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </button>
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setSelectedDate((d) => shiftDateString(d, -1))}
+              aria-label="Hari sebelumnya"
+              className="neu-btn flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-2xl text-slate-700 dark:text-slate-200"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
 
-          <button
-            type="button"
-            onClick={() => setSelectedDate(getTodayDateString())}
-            className={`cursor-pointer rounded-2xl px-4 py-2.5 text-xs font-bold transition-all ${
-              isToday ? "neu-tab-active" : "neu-btn text-slate-700 dark:text-slate-200"
-            }`}
-          >
-            Hari Ini
-          </button>
+            <button
+              type="button"
+              onClick={() => setSelectedDate(getTodayDateString())}
+              className={`h-10 flex-1 cursor-pointer rounded-2xl px-4 text-xs font-bold transition-colors sm:flex-none ${
+                isToday ? "neu-tab-active" : "neu-btn text-slate-700 dark:text-slate-200"
+              }`}
+            >
+              Hari Ini
+            </button>
 
-          <button
-            type="button"
-            onClick={() => setSelectedDate((d) => shiftDateString(d, 1))}
-            aria-label="Hari berikutnya"
-            className="neu-btn flex h-10 w-10 cursor-pointer items-center justify-center rounded-2xl text-slate-700 dark:text-slate-200"
-          >
-            <ChevronRight className="h-4 w-4" />
-          </button>
+            <button
+              type="button"
+              onClick={() => setSelectedDate((d) => shiftDateString(d, 1))}
+              aria-label="Hari berikutnya"
+              className="neu-btn flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-2xl text-slate-700 dark:text-slate-200"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
 
           <input
             type="date"
             value={selectedDate}
             onChange={(e) => e.target.value && setSelectedDate(e.target.value)}
             aria-label="Pilih tanggal"
-            className="neu-input flex-1 rounded-2xl px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 sm:flex-none"
+            className="neu-input h-10 w-full rounded-2xl px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 sm:w-auto"
           />
         </div>
       </div>
@@ -357,7 +361,7 @@ export default function ActivityModule() {
               key={chip}
               type="button"
               onClick={() => setActiveCategory(chip)}
-              className={`shrink-0 cursor-pointer rounded-full px-4 py-1.5 text-xs font-bold transition-all duration-200 ${
+              className={`h-9 shrink-0 cursor-pointer rounded-full px-4 text-xs font-bold transition-colors duration-200 sm:h-8 ${
                 isActive ? "neu-tab-active" : "neu-btn text-slate-600 dark:text-slate-300"
               }`}
             >

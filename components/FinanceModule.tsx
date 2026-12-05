@@ -192,17 +192,17 @@ export default function FinanceModule() {
       : transactions.filter((tx) => tx.type === listFilter);
 
   return (
-    <section className="module-stack space-y-6 sm:space-y-7">
+    <section className="module-stack space-y-5 sm:space-y-7">
       {/* Header & Month Picker */}
-      <div className="module-heading flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <span className="text-[11px] font-bold tracking-widest text-blue-600/90 dark:text-blue-400/90 uppercase">
+      <div className="module-heading flex flex-col gap-3.5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1.5">
+          <span className="block text-[11px] font-bold tracking-[0.14em] text-blue-600/90 uppercase dark:text-blue-400/90">
             Ringkasan Bulanan
           </span>
-          <h2 className="mt-0.5 text-2xl font-extrabold tracking-tight text-slate-800 dark:text-slate-100 sm:text-3xl">
+          <h2 className="text-2xl font-extrabold tracking-tight text-slate-800 dark:text-slate-100 sm:text-3xl">
             Pelacak Keuangan Pribadi
           </h2>
-          <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-300">
+          <p className="text-[13px] leading-relaxed text-slate-600 dark:text-slate-300 sm:text-sm">
             Pantau arus kas, rasio tabungan, dan sisa budget mingguan Anda.
           </p>
         </div>
@@ -215,7 +215,7 @@ export default function FinanceModule() {
               value={month}
               onChange={(e) => setMonth(e.target.value)}
               aria-label="Pilih bulan"
-              className="neu-input w-full rounded-2xl py-2.5 pr-3.5 pl-10 text-sm font-semibold text-slate-700 dark:text-slate-200 sm:w-auto"
+              className="neu-input h-11 w-full rounded-2xl py-2.5 pr-3.5 pl-10 text-sm font-semibold text-slate-700 dark:text-slate-200 sm:w-auto"
             />
           </div>
           <button
@@ -223,7 +223,8 @@ export default function FinanceModule() {
             onClick={() => fetchTransactions(month)}
             disabled={loading}
             title="Muat ulang"
-            className="neu-btn flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-2xl text-slate-600 dark:text-slate-300 disabled:opacity-50"
+            aria-label="Muat ulang transaksi"
+            className="neu-btn flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-2xl text-slate-600 disabled:opacity-50 dark:text-slate-300"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
           </button>
@@ -506,7 +507,7 @@ export default function FinanceModule() {
                     key={tab.id}
                     type="button"
                     onClick={() => setListFilter(tab.id)}
-                    className={`shrink-0 cursor-pointer rounded-full px-3 py-1 text-[11px] font-bold transition-all ${
+                    className={`h-8 shrink-0 cursor-pointer rounded-full px-3.5 text-xs font-bold transition-colors sm:h-auto sm:px-3 sm:py-1 sm:text-[11px] ${
                       active
                         ? "neu-tab-active"
                         : "neu-btn text-slate-600 dark:text-slate-300 hover:text-slate-800 dark:hover:text-slate-100"

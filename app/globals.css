@@ -24,14 +24,24 @@
     --neu-shadow-light: rgba(148, 180, 232, 0.08);
   }
 
+  /* Pause heavy transitions during theme switch so Light <-> Dark flips cleanly at 60fps */
+  html.theme-switching *,
+  html.theme-switching *::before,
+  html.theme-switching *::after {
+    transition: none !important;
+  }
+
+  html.theme-switching .theme-icon {
+    transition: opacity 200ms ease, transform 360ms var(--ease-spring) !important;
+  }
+
   body {
-    background: linear-gradient(145deg, #f3f7fe 0%, #e7effa 50%, #dce6f5 100%);
+    background: #eaf0fa;
     color: #1e293b;
     min-height: 100vh;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-    transition: background-color 360ms ease, color 300ms ease;
   }
 
   html.dark body {
@@ -63,127 +73,71 @@
 }
 
 /* ============================================================================
-   Smooth Circular Reveal View Transition when Switching Light <-> Dark
+   GPU-Friendly Keyframes (Compositor-Only transform & opacity)
    ============================================================================ */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-
-::view-transition-new(root) {
-  animation: themeRipple 560ms var(--ease-fluid) both;
-}
-
-@keyframes themeRipple {
-  from {
-    clip-path: circle(0px at var(--theme-x, 90%) var(--theme-y, 40px));
-  }
-  to {
-    clip-path: circle(var(--theme-r, 150vmax) at var(--theme-x, 90%) var(--theme-y, 40px));
-  }
-}
-
-/* ============================================================================
-   Keyframes for Fluid, Cinematic, High-Craft Motion
-   ============================================================================ */
-@keyframes orbFloat {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(24px, -18px, 0) scale(1.06);
-  }
-}
-
-@keyframes orbFloatReverse {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(-24px, 18px, 0) scale(1.05);
-  }
-}
-
-@keyframes haloSpin {
-  0% {
-    transform: translateX(-50%) rotate(-24deg) scaleY(0.58);
-  }
-  50% {
-    transform: translateX(-50%) rotate(-14deg) scaleY(0.61);
-  }
-  100% {
-    transform: translateX(-50%) rotate(-24deg) scaleY(0.58);
-  }
-}
-
 @keyframes navbarArrive {
   from {
     opacity: 0;
-    translate: 0 -8px;
+    transform: translate3d(0, -8px, 0);
   }
   to {
     opacity: 1;
-    translate: 0 0;
+    transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes viewEnter {
   from {
     opacity: 0;
-    translate: 0 10px;
-    transform: scale(0.994);
+    transform: translate3d(0, 8px, 0);
   }
   to {
     opacity: 1;
-    translate: 0 0;
-    transform: scale(1);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes cardIn {
-  0% {
+  from {
     opacity: 0;
-    translate: 0 10px;
+    transform: translate3d(0, 8px, 0);
   }
-  100% {
+  to {
     opacity: 1;
-    translate: 0 0;
+    transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes shimmerSlide {
-  0% {
-    transform: translateX(-100%);
+  from {
+    transform: translate3d(-100%, 0, 0);
   }
-  100% {
-    transform: translateX(200%);
+  to {
+    transform: translate3d(200%, 0, 0);
   }
 }
 
 @keyframes progressGlint {
   0%,
-  62% {
-    transform: translateX(-140%);
+  65% {
+    transform: translate3d(-140%, 0, 0);
     opacity: 0;
   }
-  72% {
-    opacity: 0.85;
+  75% {
+    opacity: 0.8;
   }
   100% {
-    transform: translateX(380%);
+    transform: translate3d(380%, 0, 0);
     opacity: 0;
   }
 }
 
 @keyframes checkPop {
   0% {
-    transform: scale(0.82);
+    transform: scale(0.84);
   }
   55% {
-    transform: scale(1.14);
+    transform: scale(1.12);
   }
   100% {
     transform: scale(1);
@@ -192,10 +146,10 @@
 
 @keyframes iconSettle {
   0% {
-    transform: scale(0.9) rotate(-6deg);
+    transform: scale(0.92) rotate(-5deg);
   }
   65% {
-    transform: scale(1.06) rotate(1deg);
+    transform: scale(1.05) rotate(1deg);
   }
   100% {
     transform: scale(1) rotate(0deg);
@@ -209,33 +163,23 @@
     transform: scale(1);
   }
   50% {
-    opacity: 0.65;
-    transform: scale(0.88);
-  }
-}
-
-@keyframes auroraShift {
-  0%,
-  100% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
+    opacity: 0.6;
+    transform: scale(0.9);
   }
 }
 
 @keyframes shakeGentle {
   0%,
   100% {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
   20%,
   60% {
-    transform: translateX(-5px);
+    transform: translate3d(-5px, 0, 0);
   }
   40%,
   80% {
-    transform: translateX(5px);
+    transform: translate3d(5px, 0, 0);
   }
 }
 
@@ -281,6 +225,7 @@
 
   /* --------------------------------------------------------------------------
      Dual-Atmosphere Canvas (Porcelain Prism Light / Obsidian Aurora Dark)
+     Pure radial gradients without expensive animated blur-3xl layers.
      -------------------------------------------------------------------------- */
   .command-canvas {
     position: relative;
@@ -299,86 +244,83 @@
   html.dark .command-canvas {
     background:
       radial-gradient(rgba(148, 180, 232, 0.085) 1px, transparent 1px),
-      radial-gradient(ellipse 65% 46% at 12% 0%, rgba(37, 99, 235, 0.24), transparent 56%),
-      radial-gradient(ellipse 56% 46% at 90% 16%, rgba(124, 58, 237, 0.2), transparent 56%),
-      radial-gradient(ellipse 58% 48% at 50% 100%, rgba(13, 148, 136, 0.16), transparent 60%),
+      radial-gradient(ellipse 65% 46% at 12% 0%, rgba(37, 99, 235, 0.26), transparent 56%),
+      radial-gradient(ellipse 56% 46% at 90% 16%, rgba(124, 58, 237, 0.22), transparent 56%),
+      radial-gradient(ellipse 58% 48% at 50% 100%, rgba(13, 148, 136, 0.17), transparent 60%),
       linear-gradient(150deg, #050914 0%, #091224 50%, #0b162b 100%);
     background-size: 28px 28px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
   }
 
+  /* Soft zero-blur gradient orbs (smooth optical depth with near-zero GPU cost) */
   .ambient-orb-blue {
     background: radial-gradient(
       circle,
-      rgba(59, 130, 246, 0.32) 0%,
-      rgba(147, 197, 253, 0.16) 44%,
-      rgba(96, 165, 250, 0) 72%
+      rgba(59, 130, 246, 0.24) 0%,
+      rgba(147, 197, 253, 0.12) 40%,
+      transparent 70%
     );
-    animation: orbFloat 26s ease-in-out infinite;
   }
 
   .ambient-orb-indigo {
     background: radial-gradient(
       circle,
-      rgba(129, 140, 248, 0.28) 0%,
-      rgba(196, 181, 253, 0.15) 45%,
-      rgba(129, 140, 248, 0) 72%
+      rgba(129, 140, 248, 0.22) 0%,
+      rgba(196, 181, 253, 0.1) 42%,
+      transparent 70%
     );
-    animation: orbFloatReverse 30s ease-in-out infinite;
   }
 
   .ambient-orb-teal {
     background: radial-gradient(
       circle,
-      rgba(45, 212, 191, 0.26) 0%,
-      rgba(153, 246, 228, 0.14) 45%,
-      rgba(45, 212, 191, 0) 72%
+      rgba(45, 212, 191, 0.2) 0%,
+      rgba(153, 246, 228, 0.09) 42%,
+      transparent 70%
     );
-    animation: orbFloat 34s ease-in-out infinite;
   }
 
   .ambient-orb-rose {
     background: radial-gradient(
       circle,
-      rgba(244, 114, 182, 0.16) 0%,
-      rgba(251, 207, 232, 0.08) 45%,
-      rgba(244, 114, 182, 0) 72%
+      rgba(244, 114, 182, 0.14) 0%,
+      rgba(251, 207, 232, 0.06) 42%,
+      transparent 70%
     );
-    animation: orbFloatReverse 36s ease-in-out infinite;
   }
 
   html.dark .ambient-orb-blue {
     background: radial-gradient(
       circle,
-      rgba(56, 189, 248, 0.28) 0%,
-      rgba(37, 99, 235, 0.14) 46%,
-      transparent 72%
+      rgba(56, 189, 248, 0.22) 0%,
+      rgba(37, 99, 235, 0.1) 42%,
+      transparent 70%
     );
   }
 
   html.dark .ambient-orb-indigo {
     background: radial-gradient(
       circle,
-      rgba(139, 92, 246, 0.28) 0%,
-      rgba(99, 102, 241, 0.13) 46%,
-      transparent 72%
+      rgba(139, 92, 246, 0.22) 0%,
+      rgba(99, 102, 241, 0.09) 42%,
+      transparent 70%
     );
   }
 
   html.dark .ambient-orb-teal {
     background: radial-gradient(
       circle,
-      rgba(20, 184, 166, 0.24) 0%,
-      rgba(6, 182, 212, 0.11) 46%,
-      transparent 72%
+      rgba(20, 184, 166, 0.19) 0%,
+      rgba(6, 182, 212, 0.08) 42%,
+      transparent 70%
     );
   }
 
   html.dark .ambient-orb-rose {
     background: radial-gradient(
       circle,
-      rgba(217, 70, 239, 0.16) 0%,
-      rgba(168, 85, 247, 0.07) 46%,
-      transparent 72%
+      rgba(217, 70, 239, 0.14) 0%,
+      rgba(168, 85, 247, 0.06) 42%,
+      transparent 70%
     );
   }
 
@@ -389,48 +331,43 @@
     width: min(78vw, 980px);
     aspect-ratio: 1;
     border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.58);
+    border: 1px solid rgba(255, 255, 255, 0.56);
     box-shadow:
-      0 0 100px rgba(255, 255, 255, 0.28),
-      inset 0 0 100px rgba(255, 255, 255, 0.2);
-    animation: haloSpin 44s ease-in-out infinite;
+      0 0 80px rgba(255, 255, 255, 0.22),
+      inset 0 0 80px rgba(255, 255, 255, 0.16);
+    transform: translateX(-50%) rotate(-22deg) scaleY(0.58);
     pointer-events: none;
   }
 
   html.dark .ambient-halo {
     border-color: rgba(147, 197, 253, 0.11);
     box-shadow:
-      0 0 110px rgba(59, 130, 246, 0.08),
-      inset 0 0 110px rgba(139, 92, 246, 0.06);
+      0 0 90px rgba(59, 130, 246, 0.08),
+      inset 0 0 90px rgba(139, 92, 246, 0.05);
   }
 
   /* --------------------------------------------------------------------------
-     Liquid Glass System (Optical Refraction + Specular Rim + Cursor Spotlight)
+     Liquid Glass System (Optimized Blur Radius + Crisp Specular Rim)
      -------------------------------------------------------------------------- */
   .liquid-glass,
   .glass-panel {
     position: relative;
     overflow: hidden;
+    contain: layout style paint;
     background: linear-gradient(
       142deg,
-      rgba(255, 255, 255, 0.78) 0%,
-      rgba(255, 255, 255, 0.42) 50%,
-      rgba(238, 245, 255, 0.6) 100%
+      rgba(255, 255, 255, 0.8) 0%,
+      rgba(255, 255, 255, 0.48) 52%,
+      rgba(238, 245, 255, 0.64) 100%
     );
-    backdrop-filter: blur(28px) saturate(205%) brightness(1.03);
-    -webkit-backdrop-filter: blur(28px) saturate(205%) brightness(1.03);
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
     border: 1px solid rgba(255, 255, 255, 0.86);
     box-shadow:
-      0 18px 42px -16px rgba(48, 70, 114, 0.18),
-      0 4px 12px -4px rgba(37, 99, 235, 0.08),
-      inset 0 1.5px 1.5px rgba(255, 255, 255, 0.98),
-      inset 0 -1px 2px rgba(123, 151, 190, 0.16),
-      inset 1px 0 1px rgba(255, 255, 255, 0.72);
-    transition:
-      transform 420ms var(--ease-fluid),
-      box-shadow 420ms var(--ease-gentle),
-      border-color 300ms ease,
-      background 300ms ease;
+      0 14px 32px -14px rgba(48, 70, 114, 0.18),
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.98),
+      inset 0 -1px 1px rgba(123, 151, 190, 0.14);
+    transition: transform 280ms var(--ease-fluid), border-color 220ms ease;
   }
 
   .liquid-glass::before,
@@ -441,13 +378,13 @@
     pointer-events: none;
     background: linear-gradient(
       122deg,
-      rgba(255, 255, 255, 0.72) 0%,
-      rgba(255, 255, 255, 0.14) 34%,
+      rgba(255, 255, 255, 0.68) 0%,
+      rgba(255, 255, 255, 0.12) 34%,
       transparent 62%,
-      rgba(219, 234, 254, 0.28) 100%
+      rgba(219, 234, 254, 0.24) 100%
     );
     opacity: 0.78;
-    transition: opacity 320ms ease;
+    transition: opacity 240ms ease;
   }
 
   .liquid-glass > *,
@@ -463,13 +400,13 @@
     border-radius: inherit;
     pointer-events: none;
     background: radial-gradient(
-      340px circle at var(--glass-x, 50%) var(--glass-y, 0%),
-      rgba(255, 255, 255, 0.74),
-      rgba(191, 219, 254, 0.18) 42%,
+      300px circle at var(--glass-x, 50%) var(--glass-y, 0%),
+      rgba(255, 255, 255, 0.72),
+      rgba(191, 219, 254, 0.16) 42%,
       transparent 74%
     );
     opacity: 0;
-    transition: opacity 420ms var(--ease-gentle);
+    transition: opacity 280ms ease;
   }
 
   .liquid-glass-interactive[data-illuminated]::after,
@@ -479,37 +416,30 @@
 
   .liquid-glass-interactive:hover,
   .glass-panel-hover:hover {
-    transform: translateY(-3px);
+    transform: translate3d(0, -2.5px, 0);
     border-color: rgba(255, 255, 255, 0.98);
-    box-shadow:
-      0 24px 48px -14px rgba(37, 99, 235, 0.16),
-      0 8px 18px -6px rgba(15, 23, 42, 0.08),
-      inset 0 2px 2px rgba(255, 255, 255, 1),
-      inset 0 -1px 3px rgba(96, 165, 250, 0.24);
   }
 
   .liquid-glass-interactive:hover::before {
     opacity: 1;
   }
 
-  /* Dark Mode Liquid Glass: Deep Obsidian Crystal + Luminous Ice Rim */
+  /* Dark Mode Liquid Glass: Deep Obsidian Crystal + Ice Rim */
   html.dark .liquid-glass,
   html.dark .glass-panel {
     background: linear-gradient(
       142deg,
-      rgba(20, 32, 54, 0.78) 0%,
-      rgba(11, 20, 36, 0.62) 52%,
-      rgba(16, 28, 48, 0.74) 100%
+      rgba(20, 32, 54, 0.82) 0%,
+      rgba(11, 20, 36, 0.68) 52%,
+      rgba(16, 28, 48, 0.78) 100%
     );
-    backdrop-filter: blur(28px) saturate(190%);
-    -webkit-backdrop-filter: blur(28px) saturate(190%);
-    border-color: rgba(186, 212, 255, 0.16);
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    border-color: rgba(186, 212, 255, 0.17);
     box-shadow:
-      0 20px 48px -16px rgba(0, 0, 0, 0.62),
-      0 4px 12px -4px rgba(0, 0, 0, 0.4),
-      inset 0 1px 1px rgba(219, 234, 254, 0.2),
-      inset 0 -1px 1px rgba(0, 0, 0, 0.35),
-      inset 1px 0 1px rgba(186, 212, 255, 0.09);
+      0 18px 40px -16px rgba(0, 0, 0, 0.6),
+      inset 0 1px 1px rgba(219, 234, 254, 0.22),
+      inset 0 -1px 1px rgba(0, 0, 0, 0.34);
   }
 
   html.dark .liquid-glass::before,
@@ -525,21 +455,16 @@
 
   html.dark .liquid-glass-interactive::after {
     background: radial-gradient(
-      340px circle at var(--glass-x, 50%) var(--glass-y, 0%),
+      300px circle at var(--glass-x, 50%) var(--glass-y, 0%),
       rgba(147, 197, 253, 0.18),
-      rgba(139, 92, 246, 0.07) 42%,
+      rgba(139, 92, 246, 0.06) 42%,
       transparent 74%
     );
   }
 
   html.dark .liquid-glass-interactive:hover,
   html.dark .glass-panel-hover:hover {
-    border-color: rgba(147, 197, 253, 0.34);
-    box-shadow:
-      0 24px 54px -14px rgba(0, 0, 0, 0.7),
-      0 8px 24px -6px rgba(59, 130, 246, 0.18),
-      inset 0 1.5px 1.5px rgba(224, 242, 254, 0.28),
-      inset 0 -1px 2px rgba(139, 92, 246, 0.14);
+    border-color: rgba(147, 197, 253, 0.36);
   }
 
   /* Floating Liquid Glass Navbar */
@@ -547,51 +472,48 @@
     position: relative;
     background: linear-gradient(
       135deg,
-      rgba(255, 255, 255, 0.84) 0%,
-      rgba(246, 250, 255, 0.62) 100%
+      rgba(255, 255, 255, 0.86) 0%,
+      rgba(246, 250, 255, 0.68) 100%
     );
-    backdrop-filter: blur(30px) saturate(210%) brightness(1.03);
-    -webkit-backdrop-filter: blur(30px) saturate(210%) brightness(1.03);
+    backdrop-filter: blur(18px) saturate(170%);
+    -webkit-backdrop-filter: blur(18px) saturate(170%);
     border: 1px solid rgba(255, 255, 255, 0.9);
     box-shadow:
-      0 18px 44px -18px rgba(40, 60, 102, 0.22),
-      0 4px 12px -4px rgba(37, 99, 235, 0.06),
-      inset 0 1.5px 1.5px rgba(255, 255, 255, 1),
+      0 16px 36px -16px rgba(40, 60, 102, 0.2),
+      inset 0 1.5px 1px rgba(255, 255, 255, 1),
       inset 0 -1px 1px rgba(148, 163, 184, 0.14);
   }
 
   html.dark .liquid-glass-nav {
     background: linear-gradient(
       135deg,
-      rgba(18, 30, 50, 0.88) 0%,
-      rgba(10, 19, 34, 0.78) 100%
+      rgba(18, 30, 50, 0.9) 0%,
+      rgba(10, 19, 34, 0.82) 100%
     );
-    border-color: rgba(186, 212, 255, 0.18);
+    border-color: rgba(186, 212, 255, 0.19);
     box-shadow:
-      0 20px 50px -18px rgba(0, 0, 0, 0.72),
-      0 4px 16px -6px rgba(37, 99, 235, 0.12),
-      inset 0 1px 1px rgba(219, 234, 254, 0.2),
+      0 18px 42px -16px rgba(0, 0, 0, 0.68),
+      inset 0 1px 1px rgba(219, 234, 254, 0.22),
       inset 0 -1px 1px rgba(0, 0, 0, 0.35);
   }
 
-  /* Liquid Glass AI Brief Box with Subtle Aurora Rim */
+  /* Liquid Glass AI Brief Box with Aurora Accent Top Bar */
   .liquid-glass-ai {
     position: relative;
     overflow: hidden;
+    contain: layout style paint;
     background: linear-gradient(
       135deg,
-      rgba(255, 255, 255, 0.84) 0%,
-      rgba(232, 243, 255, 0.66) 48%,
-      rgba(238, 240, 255, 0.72) 100%
+      rgba(255, 255, 255, 0.86) 0%,
+      rgba(232, 243, 255, 0.7) 50%,
+      rgba(238, 240, 255, 0.76) 100%
     );
-    backdrop-filter: blur(30px) saturate(215%) brightness(1.03);
-    -webkit-backdrop-filter: blur(30px) saturate(215%) brightness(1.03);
+    backdrop-filter: blur(18px) saturate(175%);
+    -webkit-backdrop-filter: blur(18px) saturate(175%);
     border: 1px solid rgba(191, 219, 254, 0.88);
     box-shadow:
-      0 20px 46px -14px rgba(37, 99, 235, 0.16),
-      0 4px 12px rgba(15, 23, 42, 0.04),
-      inset 0 1.5px 2px rgba(255, 255, 255, 1),
-      inset 0 -1px 2px rgba(99, 102, 241, 0.16);
+      0 18px 40px -14px rgba(37, 99, 235, 0.15),
+      inset 0 1.5px 1.5px rgba(255, 255, 255, 1);
   }
 
   .liquid-glass-ai::before {
@@ -601,10 +523,10 @@
     pointer-events: none;
     background: linear-gradient(
       120deg,
-      rgba(255, 255, 255, 0.65) 0%,
-      rgba(191, 219, 254, 0.18) 38%,
+      rgba(255, 255, 255, 0.62) 0%,
+      rgba(191, 219, 254, 0.16) 38%,
       transparent 66%,
-      rgba(196, 181, 253, 0.22) 100%
+      rgba(196, 181, 253, 0.2) 100%
     );
   }
 
@@ -618,9 +540,7 @@
     border-radius: 9999px;
     pointer-events: none;
     background: linear-gradient(90deg, transparent, #3b82f6, #818cf8, #2dd4bf, transparent);
-    background-size: 200% 100%;
-    animation: auroraShift 6s ease-in-out infinite;
-    opacity: 0.85;
+    opacity: 0.88;
   }
 
   .liquid-glass-ai > * {
@@ -631,28 +551,27 @@
   html.dark .liquid-glass-ai {
     background: linear-gradient(
       135deg,
-      rgba(22, 41, 74, 0.86) 0%,
-      rgba(19, 29, 60, 0.78) 52%,
-      rgba(26, 32, 68, 0.82) 100%
+      rgba(22, 41, 74, 0.88) 0%,
+      rgba(19, 29, 60, 0.82) 52%,
+      rgba(26, 32, 68, 0.85) 100%
     );
     border-color: rgba(147, 197, 253, 0.28);
     box-shadow:
-      0 22px 52px -14px rgba(0, 0, 0, 0.65),
-      0 6px 24px -6px rgba(59, 130, 246, 0.2),
+      0 20px 44px -14px rgba(0, 0, 0, 0.62),
       inset 0 1px 1.5px rgba(219, 234, 254, 0.24);
   }
 
   html.dark .liquid-glass-ai::before {
     background: linear-gradient(
       120deg,
-      rgba(147, 197, 253, 0.12) 0%,
+      rgba(147, 197, 253, 0.11) 0%,
       rgba(139, 92, 246, 0.05) 42%,
       transparent 68%,
       rgba(45, 212, 191, 0.08) 100%
     );
   }
 
-  /* Semantic Top Prismatic Accent Line for Metric Cards */
+  /* Semantic Crystal Sheen Accents for Metric Cards */
   .card-accent-teal::before {
     background: linear-gradient(
       122deg,
@@ -711,86 +630,65 @@
   }
 
   /* --------------------------------------------------------------------------
-     Refined Tactile Neumorphism (Crisp, Balanced in Light & Dark)
+     Refined Tactile Neumorphism (Crisp, Fast, Balanced in Light & Dark)
      -------------------------------------------------------------------------- */
   .neu-card {
     background: linear-gradient(
       145deg,
-      rgba(246, 249, 254, 0.94) 0%,
-      rgba(234, 241, 250, 0.88) 100%
+      rgba(246, 249, 254, 0.96) 0%,
+      rgba(234, 241, 250, 0.92) 100%
     );
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
     box-shadow:
-      10px 12px 26px rgba(148, 166, 194, 0.28),
-      -8px -8px 22px rgba(255, 255, 255, 0.88),
+      10px 12px 24px rgba(148, 166, 194, 0.26),
+      -8px -8px 20px rgba(255, 255, 255, 0.88),
       inset 0 1px 1px #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.82);
-    transition:
-      transform 320ms var(--ease-fluid),
-      box-shadow 320ms var(--ease-gentle),
-      border-color 240ms ease;
+    border: 1px solid rgba(255, 255, 255, 0.84);
+    transition: transform 260ms var(--ease-fluid), border-color 200ms ease;
   }
 
   .neu-card-sm {
     background: linear-gradient(
       145deg,
-      rgba(247, 250, 255, 0.95) 0%,
-      rgba(235, 241, 250, 0.88) 100%
+      rgba(247, 250, 255, 0.96) 0%,
+      rgba(235, 241, 250, 0.9) 100%
     );
     box-shadow:
-      5px 6px 14px rgba(148, 166, 194, 0.28),
+      5px 6px 14px rgba(148, 166, 194, 0.26),
       -5px -5px 12px rgba(255, 255, 255, 0.92),
       inset 0 1px 1px rgba(255, 255, 255, 0.94);
-    border: 1px solid rgba(255, 255, 255, 0.78);
-    transition:
-      transform 280ms var(--ease-fluid),
-      box-shadow 280ms var(--ease-gentle),
-      border-color 240ms ease,
-      opacity 220ms ease;
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    transition: transform 240ms var(--ease-fluid), border-color 200ms ease, opacity 200ms ease;
   }
 
   .neu-card-sm:hover {
-    box-shadow:
-      8px 10px 20px rgba(148, 166, 194, 0.34),
-      -6px -6px 15px rgba(255, 255, 255, 0.98),
-      inset 0 1px 1px #ffffff;
-    border-color: rgba(255, 255, 255, 0.95);
+    border-color: rgba(191, 219, 254, 0.9);
   }
 
   .neu-btn {
     background: linear-gradient(
       145deg,
       rgba(248, 250, 255, 0.96) 0%,
-      rgba(234, 241, 250, 0.88) 100%
+      rgba(234, 241, 250, 0.9) 100%
     );
     box-shadow:
-      4px 5px 11px rgba(148, 166, 194, 0.3),
+      4px 5px 10px rgba(148, 166, 194, 0.28),
       -4px -4px 10px rgba(255, 255, 255, 0.92),
       inset 0 1px 1px rgba(255, 255, 255, 0.92);
     border: 1px solid rgba(255, 255, 255, 0.84);
-    transition:
-      box-shadow 280ms var(--ease-gentle),
-      transform 280ms var(--ease-fluid),
-      color 220ms ease,
-      border-color 220ms ease;
+    transition: transform 220ms var(--ease-fluid), color 180ms ease, border-color 180ms ease;
   }
 
   .neu-btn:hover:not(:disabled) {
-    transform: translateY(-1.5px);
-    box-shadow:
-      6px 8px 16px rgba(148, 166, 194, 0.36),
-      -5px -5px 12px rgba(255, 255, 255, 0.98),
-      inset 0 1px 1px #ffffff;
-    border-color: rgba(191, 219, 254, 0.85);
+    transform: translate3d(0, -1.5px, 0);
+    border-color: rgba(191, 219, 254, 0.9);
   }
 
   .neu-btn:active:not(:disabled) {
-    transform: translateY(0) scale(0.975);
+    transform: translate3d(0, 0, 0) scale(0.975);
     box-shadow:
       inset 3px 3px 7px rgba(148, 166, 194, 0.42),
       inset -3px -3px 7px rgba(255, 255, 255, 0.94);
-    transition-duration: 110ms;
+    transition-duration: 90ms;
   }
 
   .neu-btn-primary {
@@ -799,14 +697,10 @@
     background: linear-gradient(135deg, #2563eb 0%, #3b82f6 48%, #4f46e5 100%);
     color: #ffffff;
     box-shadow:
-      0 10px 22px -6px rgba(37, 99, 235, 0.42),
-      -3px -3px 10px rgba(255, 255, 255, 0.85),
+      0 10px 22px -6px rgba(37, 99, 235, 0.4),
       inset 0 1px 1.5px rgba(255, 255, 255, 0.55);
     border: 1px solid rgba(255, 255, 255, 0.34);
-    transition:
-      box-shadow 280ms var(--ease-gentle),
-      transform 280ms var(--ease-fluid),
-      filter 220ms ease;
+    transition: transform 220ms var(--ease-fluid), filter 200ms ease;
   }
 
   .neu-btn-primary::after {
@@ -820,54 +714,47 @@
       rgba(255, 255, 255, 0.32) 48%,
       transparent 78%
     );
-    transform: translateX(-135%);
+    transform: translate3d(-135%, 0, 0);
   }
 
   .neu-btn-primary:hover:not(:disabled) {
     filter: brightness(1.06);
-    transform: translateY(-2px);
-    box-shadow:
-      0 14px 28px -6px rgba(37, 99, 235, 0.48),
-      -3px -3px 10px rgba(255, 255, 255, 0.94),
-      inset 0 1.5px 2px rgba(255, 255, 255, 0.65);
+    transform: translate3d(0, -1.5px, 0);
   }
 
   .neu-btn-primary:hover:not(:disabled)::after,
   .neu-btn-primary:focus-visible:not(:disabled)::after {
-    transform: translateX(135%);
-    transition: transform 900ms var(--ease-fluid);
+    transform: translate3d(135%, 0, 0);
+    transition: transform 760ms var(--ease-fluid);
   }
 
   .neu-btn-primary:active:not(:disabled) {
-    transform: translateY(0) scale(0.98);
+    transform: translate3d(0, 0, 0) scale(0.98);
     filter: brightness(0.96);
-    transition-duration: 110ms;
+    transition-duration: 90ms;
   }
 
   /* Inset Wells, Inputs & Active Tabs */
   .neu-inset {
     background: linear-gradient(
       145deg,
-      rgba(225, 233, 244, 0.88) 0%,
-      rgba(238, 244, 252, 0.85) 100%
+      rgba(225, 233, 244, 0.9) 0%,
+      rgba(238, 244, 252, 0.88) 100%
     );
     box-shadow:
-      inset 3px 3px 8px rgba(148, 166, 194, 0.38),
+      inset 3px 3px 8px rgba(148, 166, 194, 0.36),
       inset -3px -3px 8px rgba(255, 255, 255, 0.94);
     border: 1px solid rgba(255, 255, 255, 0.65);
   }
 
   .neu-input {
     min-height: 42px;
-    background: rgba(235, 241, 249, 0.9);
+    background: rgba(235, 241, 249, 0.92);
     box-shadow:
-      inset 3px 3px 7px rgba(148, 166, 194, 0.36),
+      inset 3px 3px 7px rgba(148, 166, 194, 0.34),
       inset -3px -3px 7px rgba(255, 255, 255, 0.95);
     border: 1px solid rgba(255, 255, 255, 0.68);
-    transition:
-      box-shadow 220ms ease,
-      border-color 220ms ease,
-      background-color 220ms ease;
+    transition: border-color 180ms ease, background-color 180ms ease;
   }
 
   .neu-input::placeholder {
@@ -879,77 +766,62 @@
     background: rgba(246, 249, 254, 0.98);
     border-color: rgba(59, 130, 246, 0.58);
     box-shadow:
-      inset 2px 2px 5px rgba(148, 166, 194, 0.28),
-      inset -2px -2px 5px rgba(255, 255, 255, 0.98),
-      0 0 0 3.5px rgba(59, 130, 246, 0.14);
+      inset 2px 2px 5px rgba(148, 166, 194, 0.26),
+      0 0 0 3px rgba(59, 130, 246, 0.14);
   }
 
   .neu-tab-active {
     background: linear-gradient(
       145deg,
-      rgba(225, 235, 248, 0.95) 0%,
-      rgba(241, 246, 254, 0.9) 100%
+      rgba(225, 235, 248, 0.96) 0%,
+      rgba(241, 246, 254, 0.92) 100%
     );
     box-shadow:
-      inset 3px 3px 7px rgba(140, 160, 192, 0.38),
+      inset 3px 3px 7px rgba(140, 160, 192, 0.36),
       inset -3px -3px 7px rgba(255, 255, 255, 0.96);
     color: #1d4ed8;
-    border: 1px solid rgba(147, 197, 253, 0.55);
+    border: 1px solid rgba(147, 197, 253, 0.58);
   }
 
-  /* Dark Mode Neumorphism: Sculpted Deep Slate + Crystal Edge */
+  /* Dark Mode Neumorphism */
   html.dark .neu-card,
   html.dark .neu-card-sm,
   html.dark .neu-btn,
   html.dark .brand-emblem {
-    background: linear-gradient(145deg, rgba(24, 37, 60, 0.92), rgba(14, 24, 42, 0.88));
-    border-color: rgba(186, 212, 255, 0.13);
+    background: linear-gradient(145deg, rgba(24, 37, 60, 0.94), rgba(14, 24, 42, 0.9));
+    border-color: rgba(186, 212, 255, 0.14);
     box-shadow:
       6px 8px 18px rgba(0, 0, 0, 0.44),
-      -4px -4px 12px rgba(147, 197, 253, 0.04),
-      inset 0 1px 1px rgba(219, 234, 254, 0.12);
+      inset 0 1px 1px rgba(219, 234, 254, 0.13);
   }
 
   html.dark .neu-card-sm:hover,
   html.dark .neu-btn:hover:not(:disabled) {
-    border-color: rgba(147, 197, 253, 0.28);
-    box-shadow:
-      8px 12px 24px rgba(0, 0, 0, 0.52),
-      0 0 16px -4px rgba(59, 130, 246, 0.18),
-      inset 0 1px 1px rgba(224, 242, 254, 0.2);
+    border-color: rgba(147, 197, 253, 0.32);
   }
 
   html.dark .neu-btn-primary {
     background: linear-gradient(135deg, #2563eb 0%, #3b82f6 48%, #6366f1 100%);
     box-shadow:
-      0 10px 26px -6px rgba(59, 130, 246, 0.45),
+      0 10px 24px -6px rgba(59, 130, 246, 0.44),
       inset 0 1px 1.5px rgba(224, 242, 254, 0.35);
     border-color: rgba(147, 197, 253, 0.32);
-  }
-
-  html.dark .neu-btn-primary:hover:not(:disabled) {
-    box-shadow:
-      0 14px 32px -6px rgba(59, 130, 246, 0.58),
-      inset 0 1.5px 2px rgba(224, 242, 254, 0.45);
   }
 
   html.dark .neu-inset,
   html.dark .neu-input,
   html.dark .neu-tab-active,
   html.dark .neu-btn:active:not(:disabled) {
-    background: linear-gradient(145deg, rgba(9, 16, 30, 0.92), rgba(16, 27, 46, 0.88));
-    border-color: rgba(148, 180, 232, 0.13);
+    background: linear-gradient(145deg, rgba(9, 16, 30, 0.94), rgba(16, 27, 46, 0.9));
+    border-color: rgba(148, 180, 232, 0.14);
     box-shadow:
-      inset 3px 3px 8px rgba(0, 0, 0, 0.52),
+      inset 3px 3px 8px rgba(0, 0, 0, 0.5),
       inset -3px -3px 8px rgba(147, 197, 253, 0.045);
   }
 
   html.dark .neu-tab-active {
     color: #93c5fd;
-    border-color: rgba(96, 165, 250, 0.42);
-    box-shadow:
-      inset 3px 3px 8px rgba(0, 0, 0, 0.46),
-      0 0 14px -6px rgba(59, 130, 246, 0.35);
+    border-color: rgba(96, 165, 250, 0.44);
   }
 
   html.dark .neu-input::placeholder {
@@ -957,15 +829,15 @@
   }
 
   html.dark .neu-input:focus {
-    background: rgba(17, 29, 50, 0.96);
+    background: rgba(17, 29, 50, 0.98);
     border-color: rgba(96, 165, 250, 0.65);
     box-shadow:
       inset 2px 2px 6px rgba(0, 0, 0, 0.4),
-      0 0 0 3.5px rgba(59, 130, 246, 0.22);
+      0 0 0 3px rgba(59, 130, 246, 0.22);
   }
 
   /* --------------------------------------------------------------------------
-     Sliding Segmented Pill Track (Navbar + Finance Type Selector)
+     Sliding Segmented Pill Track (GPU-Accelerated transform)
      -------------------------------------------------------------------------- */
   .nav-track,
   .segment-track {
@@ -980,50 +852,46 @@
     left: 6px;
     width: calc((100% - 24px) / 3);
     border-radius: 12px;
-    background: linear-gradient(145deg, rgba(255, 255, 255, 0.98), rgba(235, 244, 255, 0.86));
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.98), rgba(235, 244, 255, 0.88));
     border: 1px solid rgba(255, 255, 255, 0.96);
     box-shadow:
       0 4px 12px rgba(100, 128, 175, 0.22),
       inset 0 1px 1px #ffffff;
-    transition: transform 480ms var(--ease-fluid);
+    will-change: transform;
+    transition: transform 360ms var(--ease-fluid);
     pointer-events: none;
   }
 
   html.dark .nav-indicator,
   html.dark .segment-indicator {
-    background: linear-gradient(145deg, rgba(37, 60, 96, 0.95), rgba(24, 42, 72, 0.9));
+    background: linear-gradient(145deg, rgba(37, 60, 96, 0.96), rgba(24, 42, 72, 0.92));
     border-color: rgba(147, 197, 253, 0.28);
     box-shadow:
       0 4px 14px rgba(0, 0, 0, 0.42),
-      0 0 14px -4px rgba(59, 130, 246, 0.35),
       inset 0 1px 1px rgba(219, 234, 254, 0.2);
   }
 
   /* --------------------------------------------------------------------------
-     Radar Category Cards (Supports Cursor Spotlight & Luminous Active Bar)
+     Radar Category Cards (Optimized Glass + Cursor Spotlight + Active Bar)
      -------------------------------------------------------------------------- */
   .radar-category {
     position: relative;
     overflow: hidden;
+    contain: layout style paint;
     cursor: pointer;
     color: #334155;
     border: 1px solid rgba(255, 255, 255, 0.88);
     background: linear-gradient(
       140deg,
-      rgba(255, 255, 255, 0.78),
-      rgba(235, 242, 252, 0.56)
+      rgba(255, 255, 255, 0.8),
+      rgba(235, 242, 252, 0.62)
     );
-    backdrop-filter: blur(20px) saturate(185%);
-    -webkit-backdrop-filter: blur(20px) saturate(185%);
+    backdrop-filter: blur(12px) saturate(155%);
+    -webkit-backdrop-filter: blur(12px) saturate(155%);
     box-shadow:
-      6px 8px 18px -6px rgba(120, 144, 180, 0.2),
-      -4px -4px 12px rgba(255, 255, 255, 0.85),
+      6px 8px 18px -6px rgba(120, 144, 180, 0.18),
       inset 0 1px 1px #ffffff;
-    transition:
-      transform 400ms var(--ease-fluid),
-      box-shadow 360ms var(--ease-gentle),
-      border-color 280ms ease,
-      background 280ms ease;
+    transition: transform 280ms var(--ease-fluid), border-color 220ms ease;
   }
 
   .radar-category::before {
@@ -1039,7 +907,7 @@
       transparent 75%
     );
     opacity: 0;
-    transition: opacity 380ms var(--ease-gentle);
+    transition: opacity 260ms ease;
   }
 
   .radar-category[data-illuminated]::before {
@@ -1056,7 +924,7 @@
     border-radius: 9999px;
     background: linear-gradient(90deg, #3b82f6, #818cf8, #2dd4bf);
     transform: scaleX(0);
-    transition: transform 480ms var(--ease-fluid);
+    transition: transform 380ms var(--ease-fluid);
   }
 
   .radar-category[data-active="true"] {
@@ -1065,12 +933,11 @@
     background: linear-gradient(
       135deg,
       rgba(239, 246, 255, 0.96),
-      rgba(255, 255, 255, 0.84)
+      rgba(255, 255, 255, 0.86)
     );
     box-shadow:
       inset 2px 2px 7px rgba(133, 161, 200, 0.18),
-      inset -2px -2px 7px rgba(255, 255, 255, 0.96),
-      0 10px 24px -10px rgba(59, 130, 246, 0.3);
+      0 8px 20px -10px rgba(59, 130, 246, 0.28);
   }
 
   .radar-category[data-active="true"]::after {
@@ -1079,11 +946,9 @@
 
   .radar-category-icon {
     color: #64748b;
-    background: rgba(255, 255, 255, 0.7);
-    box-shadow:
-      inset 0 1px 1px #ffffff,
-      2px 3px 6px rgba(148, 166, 194, 0.16);
-    transition: color 240ms ease, background-color 240ms ease, transform 320ms var(--ease-spring);
+    background: rgba(255, 255, 255, 0.74);
+    box-shadow: inset 0 1px 1px #ffffff;
+    transition: color 200ms ease, background-color 200ms ease, transform 280ms var(--ease-spring);
   }
 
   .radar-category:hover .radar-category-icon {
@@ -1096,17 +961,17 @@
   }
 
   .radar-category[data-active="true"] .radar-category-icon svg {
-    animation: iconSettle 420ms var(--ease-fluid) backwards;
+    animation: iconSettle 360ms var(--ease-fluid) backwards;
   }
 
   html.dark .radar-category {
     color: #e2e8f0;
     background: linear-gradient(
       140deg,
-      rgba(22, 35, 58, 0.86),
-      rgba(13, 23, 40, 0.74)
+      rgba(22, 35, 58, 0.88),
+      rgba(13, 23, 40, 0.78)
     );
-    border-color: rgba(186, 212, 255, 0.14);
+    border-color: rgba(186, 212, 255, 0.15);
     box-shadow:
       6px 8px 18px rgba(0, 0, 0, 0.36),
       inset 0 1px 1px rgba(219, 234, 254, 0.12);
@@ -1126,24 +991,23 @@
     border-color: rgba(96, 165, 250, 0.55);
     background: linear-gradient(
       135deg,
-      rgba(25, 48, 84, 0.92),
-      rgba(18, 33, 60, 0.84)
+      rgba(25, 48, 84, 0.94),
+      rgba(18, 33, 60, 0.88)
     );
     box-shadow:
       inset 2px 2px 8px rgba(0, 0, 0, 0.32),
-      0 10px 26px -10px rgba(59, 130, 246, 0.36);
+      0 10px 24px -10px rgba(59, 130, 246, 0.34);
   }
 
   html.dark .radar-category-icon {
     color: #94a3b8;
-    background: rgba(148, 180, 232, 0.09);
+    background: rgba(148, 180, 232, 0.1);
     box-shadow: inset 0 1px 1px rgba(219, 234, 254, 0.12);
   }
 
   html.dark .radar-category[data-active="true"] .radar-category-icon {
     color: #93c5fd;
     background: linear-gradient(135deg, rgba(59, 130, 246, 0.26), rgba(99, 102, 241, 0.24));
-    box-shadow: 0 0 14px -4px rgba(59, 130, 246, 0.45), inset 0 1px 1px rgba(219, 234, 254, 0.22);
   }
 
   /* --------------------------------------------------------------------------
@@ -1160,20 +1024,14 @@
   }
   .filter-chip-strip > .neu-btn {
     box-shadow:
-      3px 3px 7px rgba(148, 166, 194, 0.26),
+      3px 3px 7px rgba(148, 166, 194, 0.24),
       -3px -3px 7px rgba(255, 255, 255, 0.88),
       inset 0 1px 1px rgba(255, 255, 255, 0.92);
-  }
-  .filter-chip-strip > .neu-btn:hover:not(:disabled) {
-    box-shadow:
-      3px 4px 10px rgba(148, 166, 194, 0.34),
-      -3px -3px 8px rgba(255, 255, 255, 0.96),
-      inset 0 1px 1px #ffffff;
   }
   .filter-chip-strip > .neu-btn:active:not(:disabled),
   .filter-chip-strip > .neu-tab-active {
     box-shadow:
-      inset 2px 2px 5px rgba(140, 160, 192, 0.36),
+      inset 2px 2px 5px rgba(140, 160, 192, 0.34),
       inset -2px -2px 5px rgba(255, 255, 255, 0.94);
   }
 
@@ -1182,24 +1040,16 @@
       3px 3px 8px rgba(0, 0, 0, 0.36),
       inset 0 1px 1px rgba(219, 234, 254, 0.09);
   }
-  html.dark .filter-chip-strip > .neu-btn:hover:not(:disabled) {
-    box-shadow:
-      3px 5px 12px rgba(0, 0, 0, 0.44),
-      0 0 12px -4px rgba(59, 130, 246, 0.25),
-      inset 0 1px 1px rgba(219, 234, 254, 0.16);
-  }
   html.dark .filter-chip-strip > .neu-btn:active:not(:disabled),
   html.dark .filter-chip-strip > .neu-tab-active {
-    box-shadow:
-      inset 2px 2px 6px rgba(0, 0, 0, 0.46),
-      0 0 12px -5px rgba(59, 130, 246, 0.35);
+    box-shadow: inset 2px 2px 6px rgba(0, 0, 0, 0.46);
   }
 
   /* --------------------------------------------------------------------------
      Theme Toggle & Brand Finishing
      -------------------------------------------------------------------------- */
   .theme-icon {
-    transition: opacity 240ms ease, transform 460ms var(--ease-spring);
+    transition: opacity 200ms ease, transform 360ms var(--ease-spring);
   }
   .theme-icon-moon {
     opacity: 1;
@@ -1208,12 +1058,12 @@
   }
   .theme-icon-sun {
     opacity: 0;
-    transform: rotate(-80deg) scale(0.45);
+    transform: rotate(-75deg) scale(0.5);
     color: #fbbf24;
   }
   html.dark .theme-icon-moon {
     opacity: 0;
-    transform: rotate(80deg) scale(0.45);
+    transform: rotate(75deg) scale(0.5);
   }
   html.dark .theme-icon-sun {
     opacity: 1;
@@ -1227,13 +1077,12 @@
 
   .lock-card {
     box-shadow:
-      0 32px 90px -24px rgba(60, 86, 138, 0.28),
+      0 28px 76px -24px rgba(60, 86, 138, 0.26),
       inset 0 1.5px 1.5px #ffffff;
   }
   html.dark .lock-card {
     box-shadow:
-      0 34px 96px -24px rgba(0, 0, 0, 0.78),
-      0 0 40px -16px rgba(59, 130, 246, 0.22),
+      0 30px 80px -24px rgba(0, 0, 0, 0.75),
       inset 0 1px 1.5px rgba(219, 234, 254, 0.2);
   }
 
@@ -1264,46 +1113,46 @@
   }
 
   .module-stack > :nth-child(2) {
-    animation-delay: 45ms;
+    animation-delay: 40ms;
   }
   .module-stack > :nth-child(3) {
-    animation-delay: 90ms;
+    animation-delay: 80ms;
   }
   .module-stack > :nth-child(4) {
-    animation-delay: 135ms;
+    animation-delay: 120ms;
   }
   .module-stack > :nth-child(5) {
-    animation-delay: 180ms;
+    animation-delay: 160ms;
   }
   .module-stack > :not(.module-heading) {
     animation-name: cardIn;
-    animation-duration: 580ms;
+    animation-duration: 420ms;
     animation-timing-function: var(--ease-fluid);
     animation-fill-mode: backwards;
   }
 
   .animate-nav-enter {
-    animation: navbarArrive 650ms var(--ease-fluid) backwards;
+    animation: navbarArrive 480ms var(--ease-fluid) backwards;
   }
 
   .animate-view-enter {
-    animation: viewEnter 460ms var(--ease-fluid) backwards;
+    animation: viewEnter 340ms var(--ease-fluid) backwards;
   }
 
   .animate-card-in {
-    animation: cardIn 540ms var(--ease-fluid) backwards;
+    animation: cardIn 400ms var(--ease-fluid) backwards;
   }
 
   .animate-check-pop {
-    animation: checkPop 300ms var(--ease-spring) both;
+    animation: checkPop 260ms var(--ease-spring) both;
   }
 
   .animate-soft-pulse {
-    animation: softPulse 3s ease-in-out infinite;
+    animation: softPulse 3.2s ease-in-out infinite;
   }
 
   .animate-shake {
-    animation: shakeGentle 380ms ease-in-out both;
+    animation: shakeGentle 340ms ease-in-out both;
   }
 
   .shimmer-skeleton {
@@ -1321,7 +1170,7 @@
       rgba(255, 255, 255, 0.65) 50%,
       transparent 100%
     );
-    animation: shimmerSlide 1.8s var(--ease-gentle) infinite;
+    animation: shimmerSlide 1.7s var(--ease-gentle) infinite;
   }
 
   html.dark .shimmer-skeleton::after {
@@ -1346,7 +1195,7 @@
     background: linear-gradient(
       90deg,
       transparent 0%,
-      rgba(255, 255, 255, 0.52) 50%,
+      rgba(255, 255, 255, 0.5) 50%,
       transparent 100%
     );
     animation: progressGlint 5.5s var(--ease-gentle) infinite;
@@ -1355,19 +1204,15 @@
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .radar-category:hover {
-    transform: translateY(-2.5px);
+    transform: translate3d(0, -2px, 0);
     border-color: rgba(147, 197, 253, 0.78);
   }
   html.dark .radar-category:hover {
     border-color: rgba(147, 197, 253, 0.36);
-    box-shadow:
-      0 14px 30px -10px rgba(0, 0, 0, 0.55),
-      0 0 20px -6px rgba(59, 130, 246, 0.22),
-      inset 0 1px 1px rgba(219, 234, 254, 0.22);
   }
   .radar-category:active {
-    transform: translateY(0) scale(0.988);
-    transition-duration: 110ms;
+    transform: translate3d(0, 0, 0) scale(0.988);
+    transition-duration: 90ms;
   }
 }
 
@@ -1398,10 +1243,6 @@
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-  ::view-transition-new(root),
-  ::view-transition-old(root) {
-    animation: none !important;
   }
   .command-canvas *,
   .command-canvas *::before,

@@ -56,19 +56,19 @@ export default function Navbar({ activeView, onChangeView }: NavbarProps) {
   };
 
   return (
-    <header className="sticky top-2.5 z-40 w-full px-3 sm:top-3 sm:px-6">
-      <div className="liquid-glass-nav animate-nav-enter mx-auto flex max-w-6xl flex-col gap-3 rounded-3xl px-4 py-3 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex min-w-0 items-center justify-between gap-3 lg:flex-1">
-          <div className="flex min-w-0 flex-1 items-center gap-3">
-            <div className="neu-card-sm brand-emblem group relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-blue-600 transition-transform duration-300 hover:scale-105 dark:text-blue-400">
+    <header className="sticky top-2 z-40 w-full px-3 sm:top-3 sm:px-6">
+      <div className="liquid-glass-nav animate-nav-enter mx-auto flex max-w-6xl flex-col gap-2.5 rounded-3xl px-3.5 py-2.5 sm:gap-3 sm:px-5 sm:py-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex min-w-0 items-center justify-between gap-2.5 lg:flex-1">
+          <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
+            <div className="neu-card-sm brand-emblem group relative flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl text-blue-600 transition-transform duration-300 hover:scale-105 dark:text-blue-400 sm:h-10 sm:w-10">
               <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-blue-500/20 to-indigo-500/20 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-              <Command className="relative h-5 w-5 transition-transform duration-300 group-hover:rotate-12" />
+              <Command className="relative h-[18px] w-[18px] transition-transform duration-300 group-hover:rotate-12 sm:h-5 sm:w-5" />
             </div>
             <div className="min-w-0">
-              <h1 className="truncate text-base font-extrabold tracking-tight text-slate-800 dark:text-slate-100 sm:text-lg">
+              <h1 className="truncate text-[15px] font-extrabold tracking-tight text-slate-800 dark:text-slate-100 sm:text-lg">
                 Personal Command Center
               </h1>
-              <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              <div className="flex items-center gap-1.5 text-[10.5px] font-medium text-slate-500 dark:text-slate-400 sm:text-[11px]">
                 <span className="animate-soft-pulse inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]" />
                 <span className="truncate">Keuangan · Aktivitas · Radar Tren</span>
               </div>
@@ -96,7 +96,7 @@ export default function Navbar({ activeView, onChangeView }: NavbarProps) {
                   type="button"
                   onClick={() => onChangeView(item.id)}
                   aria-current={isActive ? "page" : undefined}
-                  className={`relative flex cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-all duration-200 sm:gap-2 sm:text-sm ${
+                  className={`relative flex cursor-pointer items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-xs font-bold transition-colors duration-200 sm:gap-2 sm:px-3 sm:text-sm ${
                     isActive
                       ? "text-blue-700 dark:text-blue-300"
                       : "text-slate-600 dark:text-slate-300 hover:text-slate-800 dark:hover:text-slate-100"

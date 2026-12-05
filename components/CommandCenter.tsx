@@ -20,7 +20,7 @@ export default function CommandCenter() {
       <div className="relative z-10 flex min-h-screen flex-col">
         <Navbar activeView={activeView} onChangeView={setActiveView} />
 
-        <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-7 sm:px-6 sm:py-10">
+        <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-3.5 py-5 sm:px-6 sm:py-9">
           <div key={activeView} className="animate-view-enter">
             {activeView === "finance" && <FinanceModule />}
             {activeView === "activity" && <ActivityModule />}

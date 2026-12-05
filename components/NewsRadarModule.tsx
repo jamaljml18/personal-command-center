@@ -190,33 +190,37 @@ export default function NewsRadarModule() {
   const activeRegionLabel = UMUM_REGION_META[region].label;
 
   return (
-    <section className="module-stack space-y-6">
+    <section className="module-stack space-y-5 sm:space-y-6">
       {/* Header & Ringkas Hari Ini CTA */}
       <div className="module-heading flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-bold tracking-widest text-blue-600/90 dark:text-blue-400/90 uppercase">
+        <div className="min-w-0 space-y-2">
+          <div className="flex flex-col items-start gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2.5">
+            <span className="text-[11px] font-bold tracking-[0.14em] text-blue-600/90 uppercase dark:text-blue-400/90">
               Kurasi RSS & AI Brief
             </span>
             {!loadingNews && availableSources.length > 0 && (
-              <span className="rounded-full border border-white/85 dark:border-white/10 bg-white/65 dark:bg-slate-800/70 px-2.5 py-0.5 text-[11px] font-bold text-slate-600 dark:text-slate-300 shadow-sm backdrop-blur-md">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/85 bg-white/70 px-3 py-1 text-[11px] font-bold text-slate-600 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-slate-800/75 dark:text-slate-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                 {availableSources.length} sumber · {items.length} artikel
               </span>
             )}
           </div>
-          <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-800 dark:text-slate-100 sm:text-3xl">
+          <h2 className="text-2xl font-extrabold tracking-tight text-slate-800 dark:text-slate-100 sm:text-3xl">
             Radar Tren Dunia
           </h2>
-          <p className="mt-0.5 max-w-2xl text-sm text-slate-600 dark:text-slate-300">{meta.description}</p>
+          <p className="max-w-2xl text-[13px] leading-relaxed text-slate-600 dark:text-slate-300 sm:text-sm">
+            {meta.description}
+          </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 pt-0.5 sm:pt-0">
           <button
             type="button"
             onClick={() => fetchNews(category, region, selectedSource)}
             disabled={loadingNews}
             title="Muat ulang RSS"
-            className="neu-btn flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-2xl text-slate-600 dark:text-slate-300 disabled:opacity-50"
+            aria-label="Muat ulang RSS"
+            className="neu-btn flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-2xl text-slate-600 disabled:opacity-50 dark:text-slate-300"
           >
             <RefreshCw className={`h-4 w-4 ${loadingNews ? "animate-spin" : ""}`} />
           </button>
@@ -225,7 +229,7 @@ export default function NewsRadarModule() {
             type="button"
             onClick={handleSummarize}
             disabled={summarizing || loadingNews || items.length === 0}
-            className="neu-btn-primary flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-55 sm:flex-none"
+            className="neu-btn-primary flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl px-5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-55 sm:flex-none"
           >
             <Sparkles className={`h-4 w-4 shrink-0 ${summarizing ? "animate-spin" : ""}`} />
             <span>{summarizing ? "Meringkas..." : "Ringkas Hari Ini"}</span>
@@ -235,11 +239,11 @@ export default function NewsRadarModule() {
 
       {/* Kategori berdasarkan fokus sumber, dengan label yang tetap terbaca. */}
       <nav aria-label="Kategori berita" className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
           <h3 className="text-sm font-bold text-slate-700 dark:text-slate-200">Jelajahi kategori</h3>
           <span className="text-xs text-slate-500 dark:text-slate-400">Pilih fokus berita Anda</span>
         </div>
-        <div className="grid auto-rows-fr grid-cols-2 gap-3 md:grid-cols-3">
+        <div className="grid auto-rows-fr grid-cols-2 gap-2.5 sm:gap-3 md:grid-cols-3">
           {CATEGORY_TABS.map((tab, index) => {
             const Icon = tab.icon;
             const isActive = category === tab.id;
@@ -250,22 +254,24 @@ export default function NewsRadarModule() {
                 aria-pressed={isActive}
                 onClick={() => handleSelectCategory(tab.id)}
                 style={{ animationDelay: `${index * 40}ms` }}
-                className="radar-category animate-card-in group flex min-w-0 flex-col rounded-2xl p-3.5 text-left sm:p-4"
+                className="radar-category animate-card-in group flex min-w-0 flex-col rounded-2xl p-3 text-left sm:p-4"
                 data-active={isActive ? "true" : "false"}
               >
-                <div className="flex w-full items-start justify-between gap-2">
-                  <span className="radar-category-icon flex h-9 w-9 shrink-0 items-center justify-center rounded-xl">
-                    <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
+                <div className="flex w-full items-center justify-between gap-1.5">
+                  <span className="radar-category-icon flex h-8 w-8 shrink-0 items-center justify-center rounded-xl sm:h-9 sm:w-9">
+                    <Icon className="h-4 w-4 sm:h-[18px] sm:w-[18px]" aria-hidden="true" />
                   </span>
-                  <span className="flex items-center gap-1.5 pt-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+                  <span className="inline-flex items-center gap-1 whitespace-nowrap text-[11px] font-medium text-slate-500 dark:text-slate-400 sm:text-xs">
                     {RSS_SOURCES[tab.id].length} sumber
                     {isActive && <Check aria-hidden="true" className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />}
                   </span>
                 </div>
-                <span className="mt-3 text-sm font-bold leading-snug sm:text-base">
+                <span className="mt-2.5 text-[13px] font-bold leading-snug sm:mt-3 sm:text-base">
                   {NEWS_CATEGORY_META[tab.id].label}
                 </span>
-                <span className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{tab.caption}</span>
+                <span className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400 sm:text-xs">
+                  {tab.caption}
+                </span>
               </button>
             );
           })}
@@ -274,10 +280,10 @@ export default function NewsRadarModule() {
 
       {/* Liquid Glass Filter Dock: Region Filter (Umum) + Interactive Active Source Filter */}
       {(category === "umum" || availableSources.length > 0) && (
-        <div className="liquid-glass animate-card-in space-y-3.5 rounded-3xl p-4 sm:p-5">
+        <div className="liquid-glass animate-card-in space-y-4 rounded-3xl p-4 sm:p-5">
           {/* Regional Filter Row (Only on Global & Wilayah) */}
           {category === "umum" && (
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 dark:text-slate-400">
                 <MapPin className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
                 Filter Wilayah
@@ -290,10 +296,10 @@ export default function NewsRadarModule() {
                       key={reg}
                       type="button"
                       onClick={() => handleSelectRegion(reg)}
-                      className={`h-8 shrink-0 cursor-pointer rounded-full px-3.5 text-xs font-bold transition-all duration-200 ${
+                      className={`h-9 shrink-0 cursor-pointer rounded-full px-3.5 text-xs font-bold transition-all duration-200 sm:h-8 ${
                         isActive
                           ? "neu-tab-active"
-                          : "neu-btn text-slate-600 dark:text-slate-300 hover:text-slate-800 dark:hover:text-slate-100"
+                          : "neu-btn text-slate-600 hover:text-slate-800 dark:text-slate-300 dark:hover:text-slate-100"
                       }`}
                     >
                       {UMUM_REGION_META[reg].label}
@@ -338,10 +344,10 @@ export default function NewsRadarModule() {
                 <button
                   type="button"
                   onClick={() => setSelectedSource("Semua")}
-                  className={`h-8 shrink-0 cursor-pointer rounded-full px-3.5 text-xs font-bold transition-all duration-200 ${
+                  className={`h-9 shrink-0 cursor-pointer rounded-full px-3.5 text-xs font-bold transition-all duration-200 sm:h-8 ${
                     selectedSource === "Semua"
                       ? "neu-tab-active"
-                      : "neu-btn text-slate-600 dark:text-slate-300 hover:text-slate-800 dark:hover:text-slate-100"
+                      : "neu-btn text-slate-600 hover:text-slate-800 dark:text-slate-300 dark:hover:text-slate-100"
                   }`}
                 >
                   Semua Sumber
@@ -354,10 +360,10 @@ export default function NewsRadarModule() {
                       key={src}
                       type="button"
                       onClick={() => setSelectedSource(isActive ? "Semua" : src)}
-                      className={`inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition-all duration-200 ${
+                      className={`inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition-all duration-200 sm:h-8 ${
                         isActive
                           ? "neu-tab-active font-bold"
-                          : "neu-btn text-slate-700 dark:text-slate-200 hover:text-blue-700 dark:hover:text-blue-300"
+                          : "neu-btn text-slate-700 hover:text-blue-700 dark:text-slate-200 dark:hover:text-blue-300"
                       }`}
                     >
                       <span
@@ -453,10 +459,10 @@ export default function NewsRadarModule() {
       )}
 
       {/* Symmetrical Equal-Height Liquid Glass Article Grid (1 / 2 / 3 columns) */}
-      <div className="grid auto-rows-fr grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid auto-rows-fr grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
         {loadingNews ? (
           [1, 2, 3, 4, 5, 6].map((n) => (
-            <div key={n} className="neu-inset shimmer-skeleton h-52 rounded-3xl" />
+            <div key={n} className="neu-inset shimmer-skeleton h-48 rounded-3xl sm:h-52" />
           ))
         ) : items.length === 0 ? (
           <div className="liquid-glass col-span-full flex flex-col items-center justify-center rounded-3xl px-4 py-14 text-center">
@@ -478,7 +484,7 @@ export default function NewsRadarModule() {
               target="_blank"
               rel="noopener noreferrer"
               style={{ animationDelay: `${Math.min(idx * 35, 320)}ms` }}
-              className="liquid-glass liquid-glass-interactive animate-card-in group flex h-full min-h-[216px] flex-col justify-between rounded-3xl p-5"
+              className="liquid-glass liquid-glass-interactive animate-card-in group flex h-full flex-col justify-between rounded-3xl p-4 sm:min-h-[216px] sm:p-5"
             >
               <div className="flex flex-col">
                 {/* Clean single-line card meta */}
@@ -487,7 +493,7 @@ export default function NewsRadarModule() {
                     <span className="shrink-0 font-mono text-[11px] font-bold text-slate-400">
                       {String(idx + 1).padStart(2, "0")}
                     </span>
-                    <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full bg-white/75 dark:bg-slate-800/70 px-2.5 py-0.5 font-bold text-blue-700 dark:text-blue-300 ring-1 ring-blue-100/80 dark:ring-blue-400/25">
+                    <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full bg-white/75 px-2.5 py-0.5 font-bold text-blue-700 ring-1 ring-blue-100/80 dark:bg-slate-800/70 dark:text-blue-300 dark:ring-blue-400/25">
                       <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-blue-500" />
                       <span className="truncate">{getNewsSourceLabel(item.source, category)}</span>
                     </span>
@@ -498,7 +504,7 @@ export default function NewsRadarModule() {
                 </div>
 
                 {/* Title with consistent vertical rhythm */}
-                <h3 className="mt-3.5 line-clamp-2 min-h-[2.75rem] text-[15px] font-bold leading-snug text-slate-800 dark:text-slate-100 transition-colors duration-200 group-hover:text-blue-700 dark:group-hover:text-blue-300">
+                <h3 className="mt-3 line-clamp-2 text-[15px] font-bold leading-snug text-slate-800 transition-colors duration-200 group-hover:text-blue-700 dark:text-slate-100 dark:group-hover:text-blue-300 sm:mt-3.5 sm:min-h-[2.75rem]">
                   {item.title}
                 </h3>
 
@@ -511,7 +517,7 @@ export default function NewsRadarModule() {
               </div>
 
               {/* Uniform Bottom Footer */}
-              <div className="mt-5 flex items-center justify-between border-t border-white/70 pt-3 text-xs font-bold text-blue-600 dark:border-white/10 dark:text-blue-400">
+              <div className="mt-4 flex items-center justify-between border-t border-white/70 pt-3 text-xs font-bold text-blue-600 dark:border-white/10 dark:text-blue-400 sm:mt-5">
                 <span>Baca selengkapnya</span>
                 <ExternalLink className="h-3.5 w-3.5 shrink-0 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-0.5" />
               </div>
